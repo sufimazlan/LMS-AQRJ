@@ -252,7 +252,7 @@
 			<dt class="text-ink-soft">{m.urus_out()}</dt>
 			<dd class="text-xl font-bold text-keluar-ink tabular-nums sm:text-2xl">{formatRM(spent)}</dd>
 		</div>
-		<div class="card p-4">
+		<div class="card p-4 max-sm:col-span-full">
 			<dt class="text-ink-soft">{m.urus_net()}</dt>
 			<dd class="text-xl font-bold tabular-nums sm:text-2xl">{formatRM(income - spent)}</dd>
 		</div>
