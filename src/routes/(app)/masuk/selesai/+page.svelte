@@ -16,7 +16,7 @@
 
 	$effect(() => {
 		if (auth.status === 'signed-in') {
-			void goto(resolve('/(app)/(dilindungi)/belajar'), { replace: true });
+			void goto(resolve('/(app)/(dilindungi)/mula'), { replace: true });
 		}
 	});
 </script>

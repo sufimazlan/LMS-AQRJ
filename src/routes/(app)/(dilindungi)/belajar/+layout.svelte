@@ -3,6 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { courses } from '#lib/courses/store.svelte.js';
 	import { learners } from '#lib/learners/store.svelte.js';
+	import { inbox } from '#lib/notify/inbox.svelte.js';
+	import { textSize } from '#lib/office/textsize.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
@@ -13,6 +15,8 @@
 
 	$effect(() => {
 		void learners.load();
+		textSize.start('biasa');
+		return inbox.start();
 	});
 
 	// Lessons and progress belong to whoever is learning right now.

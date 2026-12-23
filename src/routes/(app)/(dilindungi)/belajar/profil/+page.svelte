@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import { auth } from '#lib/auth/session.svelte.js';
+	import { signOut } from '#lib/auth/signout.js';
 	import { learners } from '#lib/learners/store.svelte.js';
+	import { office } from '#lib/office/office.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale, locales, setLocale, type Locale } from '#lib/paraglide/runtime.js';
 
@@ -14,16 +15,11 @@
 
 	let signingOut = $state(false);
 
+	$effect(() => void office.load());
+
 	function changeLocale(event: Event) {
 		// Paraglide stores the choice in a cookie and reloads the page in the new language.
 		void setLocale((event.currentTarget as HTMLSelectElement).value as Locale);
-	}
-
-	async function signOut() {
-		signingOut = true;
-		await auth.signOut();
-		learners.reset();
-		void goto(resolve('/(app)/masuk'), { replace: true });
 	}
 </script>
 
@@ -54,7 +50,21 @@
 		</select>
 	</section>
 
-	<button type="button" class="btn btn-quiet" onclick={signOut} disabled={signingOut}>
+	{#if office.isStaff}
+		<a href={resolve('/(app)/(dilindungi)/urus')} class="btn btn-secondary w-full">
+			{m.urus_open_office()}
+		</a>
+	{/if}
+
+	<button
+		type="button"
+		class="btn btn-quiet"
+		disabled={signingOut}
+		onclick={() => {
+			signingOut = true;
+			void signOut();
+		}}
+	>
 		<LogOut size={20} aria-hidden="true" />
 		{m.profile_sign_out()}
 	</button>

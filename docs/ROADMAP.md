@@ -30,6 +30,11 @@ subscriptions that renew by themselves are under Advanced.
 | Progress per learner, continue where you stopped          | M1        | Done (per lesson, not per second of video)                |
 | Quiz at the end of a lesson                               | M1        | Done                                                      |
 | Admin: add levels, lessons, videos                        | M1        | Supabase Table Editor for now; screens are next           |
+| Urus: daily money for AQRJ and Servis Cuci Rumah          | M1.5      | Done                                                      |
+| Urus: scan receipts and invoices on the phone (OCR)       | M1.5      | Done, tested on made-up receipts; needs real ones         |
+| Urus: quotations and invoices as PDF, part payments       | M1.5      | Done                                                      |
+| Notifications: in-app list, phone push, daily summary     | M1.5      | Done, phone push needs the keys in `setup.md`             |
+| Roles: super admin, admin, student                        | M1.5      | Done                                                      |
 | Plan gates: Percuma, Asas, Penuh enforced in the database | M2        | Gate is live; everyone is on Percuma until payment exists |
 | FPX payment, receipts, pass expiry and reminders          | M2        |                                                           |
 | Tasmik: record, upload, ustazah review and feedback       | M3        |                                                           |
@@ -37,8 +42,7 @@ subscriptions that renew by themselves are under Advanced.
 
 ### Nice to have (soon after launch)
 
-Live class schedule with meeting links · sijil (certificate) per level · Web Push and
-email reminders · streak and badges · teacher dashboard with gender routing ·
+Live class schedule with meeting links · sijil (certificate) per level · email reminders · streak and badges · teacher dashboard with gender routing ·
 sponsored seats (tajaan) · coupons and family discount · English interface on public pages.
 
 ### Advanced (when there is demand)

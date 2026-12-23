@@ -4,6 +4,8 @@
 	import { auth } from '#lib/auth/session.svelte.js';
 	import { courses } from '#lib/courses/store.svelte.js';
 	import { learners } from '#lib/learners/store.svelte.js';
+	import { inbox } from '#lib/notify/inbox.svelte.js';
+	import { office } from '#lib/office/office.svelte.js';
 	import Spinner from '#lib/ui/Spinner.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -16,6 +18,9 @@
 		if (auth.status === 'signed-out' || auth.status === 'unconfigured') {
 			learners.reset();
 			courses.reset();
+			inbox.reset();
+			// Without a connection the session cannot be checked, so keep the role then.
+			if (auth.status === 'signed-out') office.reset();
 			void goto(resolve('/(app)/masuk'), { replace: true });
 		}
 	});

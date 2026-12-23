@@ -5,8 +5,10 @@ video lessons, quizzes and recitation review by a teacher. It installs on a phon
 
 **Status: pilot.** Working now: home page (ustazah, syllabus, plans), sign-in with
 Google or an email link, learner profiles for a family, levels and lessons with video,
-quizzes and progress, and an offline page. Admin screens, payments and tasmik come next
-(see [docs/ROADMAP.md](docs/ROADMAP.md)).
+quizzes and progress, and an offline page. Staff have their own area, **Urus**: daily money
+for AQRJ and Servis Cuci Rumah, receipt scanning, quotations and invoices, announcements and
+notifications. Lesson editing, online payment and tasmik come next (see
+[docs/ROADMAP.md](docs/ROADMAP.md)).
 
 ## Run it
 
@@ -29,6 +31,7 @@ Without the Supabase values the app still runs; the sign-in page says it is not 
 | `npm run build`                   | Production build for Cloudflare Workers    |
 | `npm run check:bundle`            | Fails if pages get heavier than the budget |
 | `npm run preview`                 | Run the built Worker locally on port 4173  |
+| `npm run vapid`                   | Make the keys for phone notifications      |
 | `npx supabase test db`            | Database access-rule tests (needs Docker)  |
 
 ## Where things are
@@ -39,7 +42,8 @@ Without the Supabase values the app still runs; the sign-in page says it is not 
 | `messages/ms.json`, `messages/en.json` | App text in Bahasa Melayu and English                            |
 | `src/routes/(public)`                  | Home, privacy, offline. Plain HTML, no JavaScript                |
 | `src/routes/(app)`                     | Everything behind sign-in. Runs in the browser only              |
-| `src/routes/api`                       | Server-only code (secrets, webhooks)                             |
+| `src/routes/(app)/(dilindungi)/urus`   | Staff area. Its logic is in `src/lib/office`                     |
+| `src/routes/api`, `worker/`            | Server-only code (secrets, webhooks) and the timer               |
 | `src/service-worker`                   | Offline support                                                  |
 | `supabase/migrations`                  | Database tables and access rules                                 |
 | `docs/`                                | Setup guide, roadmap, plan, decision records                     |
