@@ -201,7 +201,7 @@
 
 		<nav
 			aria-label={m.home_big()}
-			class="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3"
+			class="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3 lg:grid-cols-2"
 		>
 			{#each big as item (item.href)}
 				<a
@@ -225,7 +225,7 @@
 
 		<nav
 			aria-label={m.urus_quick()}
-			class="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3"
+			class="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3 lg:grid-cols-2"
 		>
 			<a href="{resolve(`${base}/transaksi/baru`)}?arah=masuk" class={quick}>
 				<ArrowDownLeft size={26} aria-hidden="true" />{m.urus_money_in()}
@@ -309,7 +309,7 @@
 		{#if facts?.program}
 			<a
 				href="{resolve(`${base}/program`)}?id={facts.program.id}"
-				class="bg-leaf-900 flex items-center gap-4 rounded-3xl p-5 text-white"
+				class="flex items-center gap-4 rounded-3xl bg-leaf-900 p-5 text-white"
 			>
 				<Arch icon={CalendarHeart} tone="clear" size="lg" />
 				<span class="min-w-0 flex-1">

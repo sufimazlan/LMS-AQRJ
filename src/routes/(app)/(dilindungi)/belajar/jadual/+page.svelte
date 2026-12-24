@@ -22,7 +22,8 @@
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 
-	let view = $state<'kelas' | 'program'>(
+	// Follows the address, for example from a notification, until the person picks another view.
+	let view = $derived<'kelas' | 'program'>(
 		page.url.searchParams.get('lihat') === 'program' ? 'program' : 'kelas'
 	);
 	let programs = $state<OpenProgram[] | null>(null);
@@ -155,7 +156,7 @@
 		<ul class="space-y-3">
 			{#each programs as item (item.id)}
 				<li class="overflow-hidden rounded-3xl bg-white shadow-[0_1px_3px_rgb(42_13_69/0.10)]">
-					<div class="bg-leaf-900 flex items-center gap-4 p-5 text-white">
+					<div class="flex items-center gap-4 bg-leaf-900 p-5 text-white">
 						<CalendarHeart size={36} aria-hidden="true" />
 						<div>
 							<p class="text-lg font-semibold">

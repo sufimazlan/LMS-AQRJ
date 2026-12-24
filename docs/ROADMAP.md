@@ -29,15 +29,20 @@ subscriptions that renew by themselves are under Advanced.
 | Levels and lessons from the database, video player        | M1        | Done                                                      |
 | Progress per learner, continue where you stopped          | M1        | Done (per lesson, not per second of video)                |
 | Quiz at the end of a lesson                               | M1        | Done                                                      |
-| Admin: add levels, lessons, videos                        | M1        | Supabase Table Editor for now; screens are next           |
+| Admin: add levels, lessons, videos                        | M1        | Done: Urus > Pelajaran video                              |
 | Urus: daily money for AQRJ and Servis Cuci Rumah          | M1.5      | Done                                                      |
 | Urus: scan receipts and invoices on the phone (OCR)       | M1.5      | Done, tested on made-up receipts; needs real ones         |
 | Urus: quotations and invoices as PDF, part payments       | M1.5      | Done                                                      |
 | Notifications: in-app list, phone push, daily summary     | M1.5      | Done, phone push needs the keys in `setup.md`             |
 | Roles: super admin, admin, student                        | M1.5      | Done                                                      |
-| Plan gates: Percuma, Asas, Penuh enforced in the database | M2        | Gate is live; everyone is on Percuma until payment exists |
-| FPX payment, receipts, pass expiry and reminders          | M2        |                                                           |
-| Tasmik: record, upload, ustazah review and feedback       | M3        |                                                           |
+| Plan gates: Percuma, Asas, Penuh enforced in the database | M2        | Done: opens when staff confirm the transfer               |
+| Pass expiry and reminders                                 | M2        | Done                                                      |
+| FPX payment inside the app                                | M2        | Needs a payment gateway account                           |
+| Classes, attendance, students, monthly fees               | M2        | Done                                                      |
+| Enquiries with source links, programmes, e-books          | M2        | Done                                                      |
+| Social media plan with approval                           | M2        | Done; posting is still by hand                            |
+| Finance check with traffic lights and advice              | M2        | Done                                                      |
+| Tasmik: record, upload, ustazah review and feedback       | M3        | Done                                                      |
 | Privacy notice reviewed, data export and delete           | M5        | Draft notice only                                         |
 
 ### Nice to have (soon after launch)

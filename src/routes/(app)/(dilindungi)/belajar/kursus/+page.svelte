@@ -62,10 +62,7 @@
 							<span class="block text-ink-soft">
 								{m.courses_progress({ done, total: level.lessons.length })}
 							</span>
-							<progress
-								class="mt-2 block h-3 w-full accent-leaf-700"
-								value={done}
-								max={Math.max(level.lessons.length, 1)}
+							<progress class="bar mt-2" value={done} max={Math.max(level.lessons.length, 1)}
 							></progress>
 						{:else}
 							<span class="flex items-center gap-1 text-ink-soft">

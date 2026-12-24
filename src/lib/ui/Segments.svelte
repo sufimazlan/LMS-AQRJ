@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends string">
-	// A few views of the same page, side by side. Scrolls sideways when the text is large.
+	// A few views of the same page, side by side. Wraps to a second line rather than hiding a view off the side.
 	let {
 		label,
 		options,

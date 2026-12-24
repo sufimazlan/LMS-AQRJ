@@ -20,7 +20,8 @@ let functions = new Map<string, Fn>();
 let who: string | null = null;
 export const actAs = (id: string | null) => (who = id);
 
-const file = (path: string) => new URL(path, document.baseURI).href;
+const file = (path: string) =>
+	new URL(path, (window as unknown as { DEMO_HOME: string }).DEMO_HOME).href;
 
 async function engine() {
 	const [pg, initdb, data] = await Promise.all([

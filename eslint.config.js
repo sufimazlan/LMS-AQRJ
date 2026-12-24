@@ -10,6 +10,8 @@ const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
+	// Only compiled inside the demo's own copy of the app (scripts/build-demo.mjs).
+	{ ignores: ['demo/app/start.svelte'] },
 	js.configs.recommended,
 	ts.configs.recommended,
 	svelte.configs.recommended,

@@ -157,7 +157,7 @@
 					{#if student.guardian_name}<p class="text-ink-soft">
 							{m.people_guardian_is({ name: student.guardian_name })}
 						</p>{/if}
-					<p class="text-ink-soft">{student.phone}</p>
+					<p class="whitespace-nowrap text-ink-soft">{student.phone}</p>
 					{#if student.reached}<p class="mt-2">
 							<span class="tag tag-new">{student.reached}</span>
 						</p>{/if}
@@ -165,8 +165,10 @@
 							<span class="tag tag-bad">{m.people_left()}</span>
 						</p>{/if}
 				</div>
-				<button type="button" class="btn btn-quiet -mt-2 -mr-3" onclick={() => edit(student)}>
-					<Pencil size={20} aria-hidden="true" />{m.common_edit()}
+				<button type="button" class="btn btn-quiet -mt-2 -mr-3 px-3" onclick={() => edit(student)}>
+					<Pencil size={24} aria-hidden="true" /><span class="sr-only sm:not-sr-only"
+						>{m.common_edit()}</span
+					>
 				</button>
 			</div>
 			{#if student.phone}<WhatsApp phone={student.phone} />{/if}

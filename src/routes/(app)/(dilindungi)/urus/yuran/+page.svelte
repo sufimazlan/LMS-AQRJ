@@ -33,7 +33,8 @@
 	import WhatsApp from '#lib/ui/WhatsApp.svelte';
 
 	const act = new Act();
-	let view = $state<'belum' | 'sudah' | 'pelan'>(
+	// Follows the address, for example from a notification, until the person picks another view.
+	let view = $derived<'belum' | 'sudah' | 'pelan'>(
 		page.url.searchParams.get('lihat') === 'pelan' ? 'pelan' : 'belum'
 	);
 	let month = $state(monthOf(today()).from);

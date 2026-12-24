@@ -219,7 +219,7 @@
 			]}
 		>
 			{#each tiles.filter((tile) => tile.show) as tile (tile.href)}
-				<li>
+				<li class={small ? 'last:odd:col-span-full' : ''}>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
 					<!-- eslint-disable svelte/no-navigation-without-resolve -- an outside address, or resolved above -->
 					<a

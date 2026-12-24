@@ -24,7 +24,8 @@
 		"predev": "npm run ocr",
 		"prebuild": "npm run ocr",
 		"vapid": "node scripts/vapid.mjs",
-		"test:db": "node scripts/test-db.mjs"
+		"test:db": "node scripts/test-db.mjs",
+		"demo": "node scripts/copy-ocr.mjs && node scripts/build-demo.mjs"
 	},
 	"devDependencies": {
 		"@electric-sql/pglite": "^0.6.4",

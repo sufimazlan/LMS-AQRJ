@@ -33,3 +33,6 @@ worker-configuration.d.ts
 
 # Copied from node_modules by scripts/copy-ocr.mjs
 /static/ocr/
+
+# The try-it-yourself build
+/.demo/

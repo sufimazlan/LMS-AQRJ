@@ -170,7 +170,7 @@
 	<div class="mx-auto max-w-3xl space-y-5">
 		<PageHead title={program.title} back={here} />
 		<Told {act} />
-		<section class="bg-leaf-900 rounded-3xl p-6 text-white">
+		<section class="rounded-3xl bg-leaf-900 p-6 text-white">
 			<div class="flex items-start justify-between gap-3">
 				<p class="text-xl font-bold">{when(program)}</p>
 				<button

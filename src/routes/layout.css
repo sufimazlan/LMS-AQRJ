@@ -36,6 +36,7 @@
 	--color-leaf-600: #1b7324;
 	--color-leaf-700: #11601a;
 	--color-leaf-800: #0d4b15;
+	--color-leaf-900: #08340e;
 
 	/* Quiet greys with a drop of the purple */
 	--color-sand-50: #f7f6fa;
@@ -170,6 +171,19 @@
 	/* The arch of the emblem, used behind icons and initials. */
 	.arch {
 		border-radius: 999px 999px 0.9rem 0.9rem;
+	}
+
+	.bar {
+		@apply block h-3 w-full appearance-none overflow-hidden rounded-full border-0 bg-sand-200;
+	}
+	.bar::-webkit-progress-bar {
+		@apply bg-sand-200;
+	}
+	.bar::-webkit-progress-value {
+		@apply rounded-full bg-leaf-700;
+	}
+	.bar::-moz-progress-bar {
+		@apply rounded-full bg-leaf-700;
 	}
 
 	.field {
