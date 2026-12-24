@@ -7,6 +7,7 @@
 	import { courses } from '#lib/courses/store.svelte.js';
 	import { learners } from '#lib/learners/store.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import Head from '#lib/ui/Head.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 
@@ -22,7 +23,7 @@
 	<title>{m.courses_page_title()}</title>
 </svelte:head>
 
-<h1 class="text-2xl font-bold">{m.courses_title()}</h1>
+<Head title={m.courses_title()} />
 
 {#if courses.loadFailed}
 	<div class="mt-6 space-y-4">
@@ -34,7 +35,7 @@
 {:else if courses.catalog.length === 0}
 	<div class="mt-6"><Notice>{m.courses_empty()}</Notice></div>
 {:else}
-	<ol class="mt-6 space-y-3">
+	<ol class="space-y-3">
 		{#each courses.catalog as level (level.id)}
 			{@const open = planIncludes(courses.plan, level.plan)}
 			{@const done = countDone(level, courses.completed)}
@@ -45,7 +46,7 @@
 				>
 					<span
 						class={[
-							'flex size-10 shrink-0 items-center justify-center rounded-full font-bold',
+							'arch flex h-15 w-12 shrink-0 items-end justify-center pb-2.5 text-2xl font-bold',
 							open ? 'bg-brand-700 text-white' : 'bg-sand-200 text-ink-soft'
 						]}
 						aria-hidden="true"
@@ -53,21 +54,21 @@
 						{level.number}
 					</span>
 					<span class="min-w-0 flex-1">
-						<span class="block font-semibold">
+						<span class="block text-xl leading-snug font-bold">
 							<span class="sr-only">{m.courses_level({ number: level.number })}:</span>
 							{level.title}
 						</span>
 						{#if open}
-							<span class="block text-sm text-ink-soft">
+							<span class="block text-ink-soft">
 								{m.courses_progress({ done, total: level.lessons.length })}
 							</span>
 							<progress
-								class="mt-1 block h-1.5 w-full accent-brand-700"
+								class="mt-2 block h-3 w-full accent-leaf-700"
 								value={done}
 								max={Math.max(level.lessons.length, 1)}
 							></progress>
 						{:else}
-							<span class="flex items-center gap-1 text-sm text-ink-soft">
+							<span class="flex items-center gap-1 text-ink-soft">
 								<Lock size={14} aria-hidden="true" />
 								{m.courses_locked({ plan: planName(level.plan) })}
 							</span>

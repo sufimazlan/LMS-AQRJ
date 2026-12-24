@@ -134,7 +134,7 @@
 	{#if past.length > 0}
 		<section aria-labelledby="past-title">
 			<h2 id="past-title" class="mb-2 text-xl font-bold">{m.urus_announce_past()}</h2>
-			<ul class="divide-y divide-sand-200 rounded-2xl border border-sand-200 bg-white">
+			<ul class="rows">
 				{#each past as item (item.id)}
 					<li class="px-4 py-3">
 						<p class="font-semibold">{item.title}</p>

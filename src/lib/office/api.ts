@@ -55,7 +55,7 @@ export type DocValues = {
 };
 
 /** Every failure becomes one of these, which the screens can explain. */
-export type Problem = 'offline' | 'not_allowed' | 'rejected' | 'unknown';
+export type Problem = 'offline' | 'not_allowed' | 'rejected' | 'full' | 'unknown';
 
 export class OfficeError extends Error {
 	constructor(
@@ -71,6 +71,8 @@ export function problemFrom(error: { code?: string; message?: string }): Problem
 		case '42501':
 		case '28000':
 			return 'not_allowed';
+		case '54000':
+			return 'full';
 		case '22023':
 		case '23514':
 		case '23502':
@@ -86,9 +88,9 @@ export function problemFrom(error: { code?: string; message?: string }): Problem
 	}
 }
 
-type Answer<T> = PromiseLike<{ data: T; error: { code?: string; message?: string } | null }>;
+export type Answer<T> = PromiseLike<{ data: T; error: { code?: string; message?: string } | null }>;
 
-async function ask<T>(request: Answer<T>): Promise<NonNullable<T>> {
+export async function ask<T>(request: Answer<T>): Promise<NonNullable<T>> {
 	const { data, error } = await request;
 	if (error) throw new OfficeError(problemFrom(error), error.message);
 	return data as NonNullable<T>;

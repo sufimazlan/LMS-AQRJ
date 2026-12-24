@@ -1,5 +1,6 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
+import { mine } from '#lib/academy/mine.svelte.js';
 import { courses } from '#lib/courses/store.svelte.js';
 import { learners } from '#lib/learners/store.svelte.js';
 import { inbox } from '#lib/notify/inbox.svelte.js';
@@ -14,6 +15,7 @@ export async function signOut(): Promise<void> {
 	await auth.signOut();
 	learners.reset();
 	courses.reset();
+	mine.reset();
 	inbox.reset();
 	office.reset();
 	await goto(resolve('/(app)/masuk'), { replace: true });

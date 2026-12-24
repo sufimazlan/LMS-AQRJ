@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import { planIncludes } from '#lib/content/site.js';
@@ -10,6 +9,7 @@
 	import { courses } from '#lib/courses/store.svelte.js';
 	import { learners } from '#lib/learners/store.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import Head from '#lib/ui/Head.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Quiz from '#lib/ui/Quiz.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
@@ -72,25 +72,18 @@
 {:else if !place || !open}
 	<Notice>{m.courses_not_found()}</Notice>
 {:else}
-	<a
-		href="{levelPage}?n={place.level.number}"
-		class="inline-flex min-h-11 items-center gap-2 text-ink-soft"
-	>
-		<ArrowLeft size={18} aria-hidden="true" />
-		{m.courses_level({ number: place.level.number })}: {place.level.title}
-	</a>
-
-	<h1 class="mt-2 flex items-start gap-2 text-2xl font-bold">
-		<span class="flex-1">{place.lesson.title}</span>
-		{#if done}
-			<span
-				class="mt-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-800"
+	<Head
+		title={place.lesson.title}
+		back="{levelPage}?n={place.level.number}"
+		say={detail?.summary ? `${place.lesson.title}. ${detail.summary}` : undefined}
+	/>
+	{#if done}
+		<p class="-mt-2 mb-3">
+			<span class="tag tag-good text-base"
+				><CircleCheck size={20} aria-hidden="true" />{m.lesson_done()}</span
 			>
-				<CircleCheck size={16} aria-hidden="true" />
-				{m.lesson_done()}
-			</span>
-		{/if}
-	</h1>
+		</p>
+	{/if}
 
 	{#if detailFailed}
 		<div class="mt-4"><Notice tone="error">{m.courses_load_error()}</Notice></div>
@@ -102,7 +95,7 @@
 		</div>
 
 		{#if detail.summary}
-			<p class="mt-4">{detail.summary}</p>
+			<p class="mt-4 text-lg">{detail.summary}</p>
 		{/if}
 
 		{#if detail.questions.length > 0 && learners.active}
@@ -120,7 +113,7 @@
 			{/if}
 			<button
 				type="button"
-				class="btn btn-primary mt-6 w-full"
+				class="btn btn-primary btn-lg mt-6 w-full"
 				onclick={markDone}
 				disabled={saving}
 			>
@@ -131,7 +124,7 @@
 
 		{#if done}
 			{#if place.next}
-				<a href="{lessonPage}?id={place.next.id}" class="btn btn-primary mt-6 w-full">
+				<a href="{lessonPage}?id={place.next.id}" class="btn btn-primary btn-lg mt-6 w-full">
 					{m.lesson_next()}: {place.next.title}
 					<ArrowRight size={20} aria-hidden="true" />
 				</a>

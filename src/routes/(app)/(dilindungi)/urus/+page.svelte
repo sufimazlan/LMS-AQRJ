@@ -5,7 +5,15 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import ScanLine from '@lucide/svelte/icons/scan-line';
-	import type { DocumentRow, TransactionRow } from '#lib/supabase/database.types.js';
+	import CalendarHeart from '@lucide/svelte/icons/calendar-heart';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
+	import HandCoins from '@lucide/svelte/icons/hand-coins';
+	import MessageCircleQuestion from '@lucide/svelte/icons/message-circle-question-mark';
+	import Mic from '@lucide/svelte/icons/mic';
+	import type { DocumentRow, OfficeToday, TransactionRow } from '#lib/supabase/database.types.js';
+	import { clockText } from '#lib/academy/labels.js';
+	import { officeToday } from '#lib/academy/staff.js';
 	import { auth } from '#lib/auth/session.svelte.js';
 	import { getMyName, listDay, listUnchecked, listUnpaid, listUpcoming } from '#lib/office/api.js';
 	import { addDays, formatDay, today } from '#lib/office/dates.js';
@@ -13,6 +21,7 @@
 	import { office } from '#lib/office/office.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
+	import Arch from '#lib/ui/Arch.svelte';
 	import InstallPrompt from '#lib/ui/InstallPrompt.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import DocumentRows from '#lib/ui/office/DocumentRows.svelte';
@@ -29,12 +38,14 @@
 	let unpaid = $state<DocumentRow[]>([]);
 	let upcoming = $state<DocumentRow[]>([]);
 	let unchecked = $state<TransactionRow[]>([]);
+	let facts = $state<OfficeToday | null>(null);
 	let failure = $state<string | null>(null);
 
 	async function load() {
 		day = today();
 		try {
-			[entries, unpaid, upcoming, unchecked] = await Promise.all([
+			[facts, entries, unpaid, upcoming, unchecked] = await Promise.all([
+				officeToday(),
 				listDay(day),
 				listUnpaid(),
 				listUpcoming(day, addDays(day, 14)),
@@ -77,8 +88,75 @@
 	const jobs = $derived(upcoming.filter((doc) => office.matches(doc.unit_id)).slice(0, 5));
 	const firstName = $derived(name.trim().split(/\s+/)[0] ?? '');
 
-	const tile =
-		'flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl p-3 text-center text-lg leading-tight font-bold shadow-sm';
+	// The small jobs that wait for a decision. A line disappears once nothing is left in it.
+	const waiting = $derived(
+		[
+			{
+				count: late.length,
+				text: m.urus_todo_late({ count: late.length }),
+				more: formatRM(lateSum),
+				href: `${resolve(`${base}/dokumen`)}?tapis=lewat`
+			},
+			{
+				count: toCheck,
+				text: m.urus_todo_check({ count: toCheck }),
+				href: `${resolve(`${base}/transaksi`)}?semak=1`
+			},
+			{
+				count: facts?.passes ?? 0,
+				text: m.home_passes({ count: facts?.passes ?? 0 }),
+				href: `${resolve(`${base}/yuran`)}?lihat=pelan`
+			},
+			{
+				count: facts?.orders ?? 0,
+				text: m.home_orders({ count: facts?.orders ?? 0 }),
+				href: resolve(`${base}/ebook`)
+			},
+			{
+				count: facts?.posts ?? 0,
+				text: m.home_posts({ count: facts?.posts ?? 0 }),
+				href: resolve(`${base}/media`)
+			}
+		].filter((item) => item.count > 0)
+	);
+	const big = $derived([
+		{
+			label: m.home_classes(),
+			count: facts?.classes.length,
+			note: facts?.classes.length
+				? m.home_marked({ count: facts.classes.filter((c) => c.marked).length })
+				: m.home_no_class(),
+			href: resolve(`${base}/kelas`),
+			icon: GraduationCap,
+			tone: 'bg-brand-700'
+		},
+		{
+			label: m.fee_tab_open(),
+			count: facts?.fees_open,
+			note: facts ? formatRM(facts.fees_open_sen) : '',
+			href: resolve(`${base}/yuran`),
+			icon: HandCoins,
+			tone: 'bg-leaf-700'
+		},
+		{
+			label: m.menu_enquiries(),
+			count: facts?.enquiries,
+			note: m.home_enquiries(),
+			href: resolve(`${base}/pertanyaan`),
+			icon: MessageCircleQuestion,
+			tone: 'bg-leaf-700'
+		},
+		{
+			label: m.menu_tasmik(),
+			count: facts?.tasmik,
+			note: m.home_tasmik(),
+			href: resolve(`${base}/tasmik`),
+			icon: Mic,
+			tone: 'bg-brand-700'
+		}
+	]);
+	const quick =
+		'flex min-h-16 items-center justify-center gap-2.5 rounded-2xl bg-white px-3 py-3 text-lg leading-tight font-semibold text-brand-800 shadow-sm';
 </script>
 
 <svelte:head><title>{m.urus_page_title()}</title></svelte:head>
@@ -122,34 +200,70 @@
 		</a>
 
 		<nav
-			aria-label={m.urus_quick()}
-			class="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3"
+			aria-label={m.home_big()}
+			class="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3"
 		>
-			<a
-				href="{resolve(`${base}/transaksi/baru`)}?arah=masuk"
-				class={[tile, 'bg-brand-700 text-white hover:bg-brand-800']}
-			>
-				<ArrowDownLeft size={32} aria-hidden="true" />{m.urus_money_in()}
+			{#each big as item (item.href)}
+				<a
+					href={item.href}
+					class={[
+						'flex min-h-40 flex-col justify-between rounded-3xl p-4 text-white shadow-sm',
+						item.tone
+					]}
+				>
+					<span class="flex items-start justify-between gap-2">
+						<Arch icon={item.icon} tone="clear" size="lg" />
+						<span class="text-4xl font-bold tabular-nums">{item.count ?? '…'}</span>
+					</span>
+					<span class="mt-3">
+						<span class="block text-xl leading-tight font-bold">{item.label}</span>
+						<span class="block text-white/85">{item.note}</span>
+					</span>
+				</a>
+			{/each}
+		</nav>
+
+		<nav
+			aria-label={m.urus_quick()}
+			class="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3"
+		>
+			<a href="{resolve(`${base}/transaksi/baru`)}?arah=masuk" class={quick}>
+				<ArrowDownLeft size={26} aria-hidden="true" />{m.urus_money_in()}
 			</a>
-			<a
-				href="{resolve(`${base}/transaksi/baru`)}?arah=keluar"
-				class={[tile, 'bg-keluar-ink text-white hover:brightness-90']}
-			>
-				<ArrowUpRight size={32} aria-hidden="true" />{m.urus_money_out()}
+			<a href="{resolve(`${base}/transaksi/baru`)}?arah=keluar" class={quick}>
+				<ArrowUpRight size={26} aria-hidden="true" />{m.urus_money_out()}
 			</a>
-			<a
-				href={resolve(`${base}/imbas`)}
-				class={[tile, 'border-2 border-brand-700 bg-white text-brand-800 hover:bg-brand-50']}
-			>
-				<ScanLine size={32} aria-hidden="true" />{m.urus_scan_title()}
+			<a href={resolve(`${base}/imbas`)} class={quick}>
+				<ScanLine size={26} aria-hidden="true" />{m.urus_scan_title()}
 			</a>
-			<a
-				href={resolve(`${base}/dokumen`)}
-				class={[tile, 'border-2 border-brand-700 bg-white text-brand-800 hover:bg-brand-50']}
-			>
-				<FileText size={32} aria-hidden="true" />{m.urus_docs_title()}
+			<a href={resolve(`${base}/dokumen`)} class={quick}>
+				<FileText size={26} aria-hidden="true" />{m.urus_docs_title()}
 			</a>
 		</nav>
+
+		{#if facts?.classes.length}
+			<section aria-labelledby="classes-title">
+				<h2 id="classes-title" class="mb-2 text-xl font-bold">{m.home_classes()}</h2>
+				<ul class="rows">
+					{#each facts.classes as item (item.id)}
+						<li>
+							<a href="{resolve(`${base}/kelas`)}?id={item.id}" class="row">
+								<span class="min-w-0 flex-1">
+									<span class="block text-lg leading-snug font-semibold">{item.name}</span>
+									<span class="block text-ink-soft"
+										>{clockText(item)}, {m.home_students({ count: item.students })}</span
+									>
+								</span>
+								{#if item.marked}
+									<CircleCheck size={28} class="text-leaf-700" aria-label={m.home_done()} />
+								{:else}<span class="tag tag-new">{m.home_mark()}</span>{/if}
+								<ChevronRight size={22} class="text-ink-soft" aria-hidden="true" />
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
 		<section aria-labelledby="today-title">
 			<h2 id="today-title" class="mb-2 text-xl font-bold">{m.urus_today_list()}</h2>
@@ -167,33 +281,48 @@
 	</div>
 
 	<div class="space-y-5">
-		{#if late.length > 0 || toCheck > 0}
+		{#if waiting.length > 0}
 			<section aria-labelledby="todo-title">
 				<h2 id="todo-title" class="mb-2 text-xl font-bold">{m.urus_todo()}</h2>
-				<div class="space-y-2">
-					{#if late.length > 0}
-						<a
-							href="{resolve(`${base}/dokumen`)}?tapis=lewat"
-							class="flex min-h-16 items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-red-900"
-						>
-							<span class="flex-1 font-semibold">
-								{m.urus_todo_late({ count: late.length })}
-								<span class="block font-normal">{formatRM(lateSum)}</span>
-							</span>
-							<ChevronRight size={22} aria-hidden="true" />
-						</a>
-					{/if}
-					{#if toCheck > 0}
-						<a
-							href="{resolve(`${base}/transaksi`)}?semak=1"
-							class="flex min-h-16 items-center gap-3 rounded-2xl border border-sand-300 bg-sand-100 px-4 py-3"
-						>
-							<span class="flex-1 font-semibold">{m.urus_todo_check({ count: toCheck })}</span>
-							<ChevronRight size={22} aria-hidden="true" />
-						</a>
-					{/if}
-				</div>
+				<ul class="rows">
+					{#each waiting as item (item.href)}
+						<li>
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- an outside address, or resolved above -->
+							<a href={item.href} class="row">
+								<span
+									class="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold-400 font-bold text-brand-900"
+									aria-hidden="true">{item.count}</span
+								>
+								<span class="flex-1 font-semibold">
+									{item.text}{#if item.more}<span class="block font-normal text-ink-soft"
+											>{item.more}</span
+										>{/if}
+								</span>
+								<ChevronRight size={22} class="text-ink-soft" aria-hidden="true" />
+							</a>
+						</li>
+					{/each}
+				</ul>
 			</section>
+		{/if}
+
+		{#if facts?.program}
+			<a
+				href="{resolve(`${base}/program`)}?id={facts.program.id}"
+				class="bg-leaf-900 flex items-center gap-4 rounded-3xl p-5 text-white"
+			>
+				<Arch icon={CalendarHeart} tone="clear" size="lg" />
+				<span class="min-w-0 flex-1">
+					<span class="block text-white/80"
+						>{formatDay(facts.program.starts_on, getLocale(), 'full')}</span
+					>
+					<span class="block text-xl leading-snug font-bold">{facts.program.title}</span>
+					<span
+						>{m.home_seats({ taken: facts.program.taken, capacity: facts.program.capacity })}</span
+					>
+				</span>
+				<ChevronRight size={24} aria-hidden="true" />
+			</a>
 		{/if}
 
 		<section aria-labelledby="next-title">

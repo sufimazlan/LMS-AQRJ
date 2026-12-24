@@ -1,5 +1,5 @@
 import { getSupabase } from '#lib/supabase/client.js';
-import type { QuizResult } from '#lib/supabase/database.types.js';
+import type { PlanId, QuizResult } from '#lib/supabase/database.types.js';
 import { buildCatalog, type Level } from './catalog.js';
 
 export type { QuizResult };
@@ -27,6 +27,13 @@ export async function loadCatalog(): Promise<Level[]> {
 	if (levels.error) throw levels.error;
 	if (lessons.error) throw lessons.error;
 	return buildCatalog(levels.data, lessons.data);
+}
+
+/** The plan this account has paid for, or the free one. */
+export async function loadPlan(): Promise<PlanId> {
+	const { data, error } = await getSupabase().rpc('my_plan');
+	if (error) throw error;
+	return data.plan;
 }
 
 /** IDs of the lessons this learner has finished. */

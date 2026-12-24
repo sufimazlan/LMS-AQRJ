@@ -43,9 +43,7 @@
 				{m.notify_mark_all()}
 			</button>
 		{/if}
-		<ul
-			class="divide-y divide-sand-200 overflow-hidden rounded-2xl border border-sand-200 bg-white"
-		>
+		<ul class="divide-y divide-sand-200 overflow-hidden rounded-3xl bg-white shadow-sm">
 			{#each inbox.list as row (row.id)}
 				<li>
 					<button

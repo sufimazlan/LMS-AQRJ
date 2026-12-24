@@ -1,6 +1,6 @@
 import { SvelteSet } from 'svelte/reactivity';
 import type { PlanId } from '#lib/content/site.js';
-import { loadCatalog, loadCompleted } from './api.js';
+import { loadCatalog, loadCompleted, loadPlan } from './api.js';
 import type { Level } from './catalog.js';
 
 /**
@@ -12,9 +12,8 @@ class CourseState {
 	completed = new SvelteSet<string>();
 	loadFailed = $state(false);
 
-	// Everyone is on the free plan until payments arrive (Milestone 2).
-	// The database enforces the same rule in private.account_plan().
-	readonly plan: PlanId = 'percuma';
+	/** For the screens only. The database enforces it in private.account_plan(). */
+	plan = $state<PlanId>('percuma');
 
 	#learnerId: string | null = null;
 	#loading: Promise<void> | null = null;
@@ -27,9 +26,14 @@ class CourseState {
 		this.#loading = (async () => {
 			this.loadFailed = false;
 			try {
-				const [catalog, completed] = await Promise.all([loadCatalog(), loadCompleted(learnerId)]);
+				const [catalog, completed, plan] = await Promise.all([
+					loadCatalog(),
+					loadCompleted(learnerId),
+					loadPlan()
+				]);
 				if (this.#learnerId !== learnerId) return;
 				this.catalog = catalog;
+				this.plan = plan;
 				this.completed.clear();
 				for (const id of completed) this.completed.add(id);
 			} catch {
@@ -46,6 +50,7 @@ class CourseState {
 
 	reset(): void {
 		this.catalog = null;
+		this.plan = 'percuma';
 		this.completed.clear();
 		this.loadFailed = false;
 		this.#learnerId = null;

@@ -55,7 +55,7 @@
 	<form onsubmit={submit} class="mt-4 space-y-5">
 		{#each questions as question, index (question.id)}
 			<fieldset class="card" disabled={result !== null}>
-				<legend class="float-left mb-3 w-full font-semibold">
+				<legend class="float-left mb-3 w-full text-lg font-semibold">
 					{index + 1}. {question.prompt}
 				</legend>
 				<div class="clear-both grid gap-2">
@@ -64,9 +64,9 @@
 						{@const isWrongPick = result !== null && chosen[index] === optionIndex && !isCorrect}
 						<label
 							class={[
-								'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2',
+								'flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2 text-lg',
 								isCorrect
-									? 'border-brand-500 bg-brand-50'
+									? 'border-leaf-600 bg-leaf-50'
 									: isWrongPick
 										? 'border-red-300 bg-red-50'
 										: 'border-sand-200'
@@ -77,11 +77,11 @@
 								name="q-{question.id}"
 								value={optionIndex}
 								bind:group={chosen[index]}
-								class="size-5"
+								class="size-6 accent-brand-700"
 							/>
 							<span class="flex-1">{option}</span>
 							{#if isCorrect}
-								<span class="text-sm font-medium text-brand-800">{m.quiz_correct_answer()}</span>
+								<span class="text-sm font-medium text-leaf-800">{m.quiz_correct_answer()}</span>
 							{/if}
 						</label>
 					{/each}
@@ -96,7 +96,7 @@
 		{/if}
 
 		{#if result === null}
-			<button type="submit" class="btn btn-primary w-full" disabled={sending}>
+			<button type="submit" class="btn btn-primary btn-lg w-full" disabled={sending}>
 				{sending ? m.quiz_sending() : m.quiz_submit()}
 			</button>
 		{:else if result.passed}

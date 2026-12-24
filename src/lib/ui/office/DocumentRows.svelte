@@ -6,7 +6,7 @@
 	/** The state of a document in a word or two, with the colours for its label. */
 	export function docState(doc: DocumentRow): { label: string; tone: string } {
 		const open = 'bg-sand-200 text-ink';
-		const good = 'bg-brand-100 text-brand-900';
+		const good = 'bg-leaf-100 text-leaf-800';
 		const bad = 'bg-red-100 text-red-900';
 		if (doc.status === 'batal') return { label: m.urus_doc_cancelled(), tone: open };
 		if (doc.status === 'dibayar') return { label: m.urus_doc_paid(), tone: good };
@@ -37,7 +37,7 @@
 	const detail = resolve('/(app)/(dilindungi)/urus/dokumen/butiran');
 </script>
 
-<ul class="divide-y divide-sand-200 overflow-hidden rounded-2xl border border-sand-200 bg-white">
+<ul class="divide-y divide-sand-200 overflow-hidden rounded-3xl bg-white shadow-sm">
 	{#each docs as doc (doc.id)}
 		{@const label = docState(doc)}
 		<li>

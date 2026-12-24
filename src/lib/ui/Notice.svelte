@@ -11,7 +11,7 @@
 
 	const tones: Record<Tone, string> = {
 		info: 'border-sand-300 bg-sand-100 text-ink',
-		success: 'border-brand-200 bg-brand-50 text-brand-900',
+		success: 'border-leaf-300 bg-leaf-50 text-leaf-800',
 		error: 'border-red-200 bg-red-50 text-red-900'
 	};
 </script>

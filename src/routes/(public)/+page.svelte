@@ -8,6 +8,7 @@
 	import Logo from '#lib/ui/Logo.svelte';
 
 	const signIn = resolve('/(app)/masuk');
+	const ask = resolve('/(app)/daftar');
 
 	// The classroom video at the top. See scripts/hero-video/README.md.
 	const video = resolve('/api/video/[name]', { name: 'kelas' });
@@ -75,8 +76,8 @@
 	</h1>
 	<p class="mt-4 max-w-2xl text-lg text-ink-soft sm:text-xl">{m.landing_lead()}</p>
 	<div class="mt-8 flex flex-wrap gap-3">
-		<a href={signIn} class="btn btn-primary px-7 text-lg">{m.landing_cta()}</a>
-		<a href="#silibus" class="btn btn-secondary px-7 text-lg">Lihat silibus</a>
+		<a href="{ask}?dari=web" class="btn btn-primary min-h-16 px-7 text-xl">Tanya tentang kelas</a>
+		<a href={signIn} class="btn btn-secondary min-h-16 px-7 text-xl">{m.landing_cta()}</a>
 	</div>
 	<p class="mt-4 text-sm text-ink-soft">Untuk semua peringkat umur. Tahap 1 dan 2 percuma.</p>
 </section>
@@ -253,8 +254,8 @@
 			{/each}
 		</ul>
 		<p class="mt-4 text-sm text-ink-soft">
-			Semua orang bermula dengan pelan Percuma. Bayaran dalam talian (FPX) untuk pelan Asas dan
-			Penuh akan dibuka tidak lama lagi. Tiada potongan automatik.
+			Semua orang bermula dengan pelan Percuma. Bayar melalui DuitNow atau pindahan bank, dan pelan
+			dibuka selepas disahkan. Tiada potongan automatik.
 		</p>
 	</div>
 </section>
