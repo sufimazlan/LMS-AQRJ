@@ -4,7 +4,15 @@
 // database runs inside the browser (PGlite). The result in .demo/build is a folder of plain
 // files that works from any address. It is for showing the app, never for real students.
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+	cpSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync
+} from 'node:fs';
 
 const OUT = '.demo';
 rmSync(OUT, { recursive: true, force: true });
@@ -123,6 +131,8 @@ export default defineConfig({
 		sveltekit({
 			compilerOptions: { runes: ({ filename }) => (filename.includes('node_modules') ? undefined : true) },
 			adapter: adapter({ pages: 'build', assets: 'build', fallback: 'app.html', strict: false }),
+			// Some hosts keep names that start with _ for themselves.
+			appDir: 'app',
 			paths: { relative: true },
 			output: { bundleStrategy: 'single' },
 			serviceWorker: { register: false }
@@ -154,7 +164,11 @@ let html = readFileSync(`${OUT}/build/app.html`, 'utf8');
 html = html
 	.replaceAll(/(href|src)="\/(?!\/)/g, '$1="./')
 	.replace(/base: ""/, "base: new URL('.', location).pathname.slice(0, -1)")
-	.replace(/import\("\/_app/g, 'import("./_app');
+	.replace(/import\("\/app/g, 'import("./app');
 rmSync(`${OUT}/build/app.html`);
 writeFileSync(`${OUT}/build/index.html`, html);
-console.log(html);
+// PGlite's own copies: the demo loads the ones in pg/ instead.
+const assets = `${OUT}/build/app/immutable/assets`;
+for (const name of readdirSync(assets))
+	if (/^(pglite|initdb)\./.test(name)) rmSync(`${assets}/${name}`);
+console.log(`Built ${OUT}/build`);
