@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import BookOpenCheck from '@lucide/svelte/icons/book-open-check';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import Printer from '@lucide/svelte/icons/printer';
 	import Search from '@lucide/svelte/icons/search';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
 	import type {
@@ -19,11 +21,13 @@
 		listClasses,
 		listEnrolments,
 		listStudents,
+		newCard,
 		saveRow,
 		studentAttendance,
 		studentFees
 	} from '#lib/academy/staff.js';
 	import { formatDay, formatMonth, today } from '#lib/office/dates.js';
+	import { download } from '#lib/office/files.js';
 	import { formatRM } from '#lib/office/money.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
@@ -34,6 +38,7 @@
 	import PageHead from '#lib/ui/office/PageHead.svelte';
 	import Switch from '#lib/ui/office/Switch.svelte';
 	import Told from '#lib/ui/office/Told.svelte';
+	import QrCode from '#lib/ui/QrCode.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 	import WhatsApp from '#lib/ui/WhatsApp.svelte';
@@ -135,6 +140,27 @@
 		if (worked) editing = false;
 	}
 
+	let printing = $state(false);
+	async function print(rows: StudentRow[]) {
+		printing = true;
+		await act.run(async () => {
+			const [{ makeCards }, { pngFrom }] = await Promise.all([
+				import('#lib/academy/cards-pdf.js'),
+				import('#lib/office/image.js')
+			]);
+			const bytes = await makeCards(
+				rows.map((row) => ({
+					name: row.name,
+					card_code: row.card_code,
+					className: classesOf(row.id).join(', ')
+				})),
+				await pngFrom(asset('/icons/logo.webp')).catch(() => null)
+			);
+			download(new Blob([bytes], { type: 'application/pdf' }), 'kad-pelajar-aqrj.pdf');
+		});
+		printing = false;
+	}
+
 	const codeText = (code: string) => `${code.slice(0, 4)} ${code.slice(4)}`;
 </script>
 
@@ -174,6 +200,13 @@
 			{#if student.phone}<WhatsApp phone={student.phone} />{/if}
 			{#if student.note}<p class="rounded-2xl bg-sand-100 px-4 py-3">{student.note}</p>{/if}
 		</section>
+
+		<a
+			href="{resolve('/(app)/(dilindungi)/urus/kemajuan')}?id={student.id}"
+			class="btn btn-primary min-h-16 w-full text-xl"
+		>
+			<BookOpenCheck size={26} aria-hidden="true" />{m.prog_record()}
+		</a>
 
 		<section class="card">
 			<h2 class="text-xl font-bold">{m.menu_classes()}</h2>
@@ -241,6 +274,29 @@
 			</ul>
 		</section>
 
+		<section class="card space-y-3">
+			<h2 class="text-xl font-bold">{m.card_title()}</h2>
+			<p class="text-ink-soft">{m.card_staff_hint()}</p>
+			<QrCode code={student.card_code} name={student.name} />
+			<button
+				type="button"
+				class="btn btn-secondary btn-lg w-full"
+				disabled={printing}
+				onclick={() => print([student])}
+			>
+				<Printer size={24} aria-hidden="true" />{printing ? m.card_print_busy() : m.card_print()}
+			</button>
+			<button
+				type="button"
+				class="btn btn-quiet w-full"
+				disabled={act.busy}
+				onclick={() =>
+					act.run(async () => {
+						student.card_code = await newCard(student.id);
+					}, m.card_lost_done())}>{m.card_lost()}</button
+			>
+		</section>
+
 		<section class="card">
 			<h2 class="text-xl font-bold">{m.people_app()}</h2>
 			{#if student.learner_id}
@@ -287,6 +343,16 @@
 		{:else if shown.length === 0}
 			<Notice>{find ? m.people_not_found() : m.people_empty()}</Notice>
 		{:else}
+			<button
+				type="button"
+				class="btn btn-secondary btn-lg w-full"
+				disabled={printing}
+				onclick={() => print((students ?? []).filter((row) => row.active))}
+			>
+				<Printer size={24} aria-hidden="true" />{printing
+					? m.card_print_busy()
+					: m.card_print_all()}
+			</button>
 			<p class="text-ink-soft">
 				{m.people_active({ count: students.filter((row) => row.active).length })}
 			</p>

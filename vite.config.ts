@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
@@ -5,6 +6,15 @@ import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
+	resolve: {
+		// The listener asks for the engine with graphics support, whose file is over
+		// Cloudflare's 25 MB limit. The plain one does the same work.
+		alias: {
+			'onnxruntime-web/all': fileURLToPath(
+				new URL('node_modules/onnxruntime-web/dist/ort.wasm.min.mjs', import.meta.url)
+			)
+		}
+	},
 	plugins: [
 		tailwindcss(),
 		// SvelteKit 3 is configured here, not in svelte.config.js.

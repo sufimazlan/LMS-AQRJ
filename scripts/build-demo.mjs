@@ -9,6 +9,7 @@ import {
 	mkdirSync,
 	readdirSync,
 	readFileSync,
+	renameSync,
 	rmSync,
 	symlinkSync,
 	writeFileSync
@@ -95,6 +96,17 @@ patch('src/lib/office/ocr.ts', [
 		"new URL('ocr/', (window as unknown as { DEMO_HOME: string }).DEMO_HOME).href"
 	]
 ]);
+// Not every host serves .onnx files, so they carry a name that they all know.
+for (const name of ['stream', 'check'])
+	renameSync(`${OUT}/static/dengar/${name}.onnx`, `${OUT}/static/dengar/${name}.wasm`);
+patch('src/lib/recite/listener.ts', [
+	[
+		"new URL('/dengar/', window.location.origin).href",
+		"new URL('dengar/', (window as unknown as { DEMO_HOME: string }).DEMO_HOME).href"
+	],
+	["'stream.onnx'", "'stream.wasm'"],
+	["'check.onnx'", "'check.wasm'"]
+]);
 patch('src/lib/ui/NotificationList.svelte', [
 	[
 		'goto(row.url)',
@@ -125,6 +137,7 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
+	resolve: { alias: { 'onnxruntime-web/all': '${process.cwd()}/node_modules/onnxruntime-web/dist/ort.wasm.min.mjs' } },
 	build: { chunkSizeWarningLimit: 5000 },
 	plugins: [
 		tailwindcss(),

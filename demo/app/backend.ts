@@ -13,7 +13,7 @@ const migrations = Object.entries(
 	.map(([, sql]) => sql as string);
 
 export const DEMO_URL = 'https://demo.invalid';
-const STORE = 'aqrj-demo-2';
+const STORE = 'aqrj-demo-3';
 
 type Fn = { args: Map<string, string>; set: boolean; kind: string; name: string };
 let functions = new Map<string, Fn>();
@@ -80,6 +80,11 @@ async function start(): Promise<PGlite> {
 		await db.exec(['begin;', ...migrations.slice(cut), seed, demoSeed].join('\n') + ';commit;');
 		await db.exec('create table public.demo_ready (at timestamptz default now())');
 	}
+	// The practice class began a moment ago, whatever the time is.
+	await db.exec(`update public.classes set starts = least(t, time '23:00'), ends = case
+			when t < time '20:00' then t + interval '3 hours' else time '23:59' end
+		from (select date_trunc('minute', now() at time zone 'Asia/Kuala_Lumpur')::time as t) x
+		where id = '00000000-0000-4000-8000-0000000000c5'`);
 	const { rows } = await db.query<{
 		name: string;
 		set: boolean;

@@ -7,11 +7,7 @@
 	}: { label: string; options: { id: T; label: string; count?: number }[]; value: T } = $props();
 </script>
 
-<div
-	role="group"
-	aria-label={label}
-	class="flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-2xl bg-sand-200 p-1"
->
+<div role="group" aria-label={label} class="flex flex-wrap gap-1 rounded-2xl bg-sand-200 p-1">
 	{#each options as option (option.id)}
 		<button
 			type="button"

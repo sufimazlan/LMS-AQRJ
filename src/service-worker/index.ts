@@ -5,7 +5,8 @@
 //   2. Serve those build files from the cache (they never change).
 //   3. For page loads, prefer the network so a new release shows up at once,
 //      but fall back to the cached page when the network is slow or missing.
-//   4. Keep the receipt scanner's files after the first scan (about 8 MB).
+//   4. Keep the receipt scanner's files after the first scan (about 8 MB), and the
+//      recitation listener's after the first recitation (about 57 MB).
 //   5. Show push notifications, and open the right page when one is tapped.
 //
 // It never touches: anything that is not a GET, other sites (Supabase, YouTube),
@@ -16,10 +17,11 @@ import { self } from '$app/service-worker';
 
 const CACHE = `aqrj-${version}`;
 
-// Changes only when the scanner itself is upgraded, so an app update does not
-// make every phone download it again.
-const OCR_CACHE = 'aqrj-ocr-7';
-const ocrPath = '/ocr/';
+// Big files that few people need. The names change only when the tool itself is
+// upgraded, so an app update does not make every phone download them again.
+const TOOLS = { '/ocr/': 'aqrj-ocr-7', '/dengar/': 'aqrj-dengar-6' };
+const toolCache = (pathname: string) =>
+	Object.entries(TOOLS).find(([path]) => pathname.startsWith(path))?.[1];
 
 /** How long a page load may wait for the network before the cached page is used. */
 const NAVIGATION_TIMEOUT_MS = 3000;
@@ -34,7 +36,7 @@ function toPathname(path: string): string {
 const buildFiles = [...immutable, ...assets]
 	.filter((file) => !/\.(mp4|webm)$/.test(file.path))
 	.map((file) => toPathname(file.path))
-	.filter((path) => !path.startsWith(ocrPath));
+	.filter((path) => !toolCache(path));
 const buildFileSet = new Set(buildFiles);
 
 // Public pages and the empty shells of the app pages.
@@ -78,7 +80,9 @@ async function precache(): Promise<void> {
 async function deleteOldCaches(): Promise<void> {
 	const names = await caches.keys();
 	await Promise.all(
-		names.filter((name) => name !== CACHE && name !== OCR_CACHE).map((name) => caches.delete(name))
+		names
+			.filter((name) => name !== CACHE && !Object.values(TOOLS).includes(name))
+			.map((name) => caches.delete(name))
 	);
 }
 
@@ -91,8 +95,8 @@ async function buildFile(request: Request, pathname: string): Promise<Response> 
 	return (await fromCache(pathname)) ?? fetch(request);
 }
 
-async function scannerFile(request: Request): Promise<Response> {
-	const cache = await caches.open(OCR_CACHE);
+async function toolFile(request: Request, name: string): Promise<Response> {
+	const cache = await caches.open(name);
 	const cached = await cache.match(request);
 	if (cached) return cached;
 
@@ -131,8 +135,9 @@ self.addEventListener('fetch', (event) => {
 	if (url.origin !== self.location.origin) return;
 	if (url.pathname.startsWith(toPathname('api/'))) return;
 
-	if (url.pathname.startsWith(ocrPath)) {
-		event.respondWith(scannerFile(request));
+	const tool = toolCache(url.pathname);
+	if (tool) {
+		event.respondWith(toolFile(request, tool));
 	} else if (buildFileSet.has(url.pathname)) {
 		event.respondWith(buildFile(request, url.pathname));
 	} else if (request.mode === 'navigate') {

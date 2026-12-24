@@ -189,7 +189,9 @@ export type NotificationRow = {
 		| 'tasmik'
 		| 'program'
 		| 'media'
-		| 'pelajar';
+		| 'pelajar'
+		| 'hadir'
+		| 'kemajuan';
 	title: string;
 	body: string;
 	url: string;
@@ -273,6 +275,8 @@ export type StudentRow = {
 	active: boolean;
 	joined_on: string;
 	join_code: string;
+	/** On the student's card. Only marks attendance. */
+	card_code: string;
 	learner_id: string | null;
 	created_at: string;
 	updated_at: string;
@@ -293,9 +297,72 @@ export type AttendanceRow = {
 	student_id: string;
 	day: string;
 	status: AttendanceStatus;
-	marked_by: string;
+	/** Null when the system filled it in after class. */
+	marked_by: string | null;
 	marked_at: string;
+	arrived_at: string | null;
+	via: 'guru' | 'kad' | 'auto';
 };
+
+export type ProgressKind = 'iqra' | 'quran' | 'hafazan';
+export type ProgressGrade = 'lancar' | 'ulang';
+
+export type ProgressRow = {
+	id: string;
+	/** Rows with the same key were saved together: one lesson. */
+	client_key: string;
+	student_id: string;
+	day: string;
+	kind: ProgressKind;
+	book: number | null;
+	surah: number | null;
+	first: number;
+	last: number;
+	grade: ProgressGrade | null;
+	slips: number | null;
+	seconds: number | null;
+	/** Filled in by the listener. */
+	heard: boolean;
+	place: 'kelas' | 'rumah';
+	note: string;
+	label: string;
+	created_at: string;
+	voided_at: string | null;
+};
+
+export type ProgressDraft = {
+	key: string;
+	kind: ProgressKind;
+	parts: { n: number; first: number; last: number }[];
+	grade?: ProgressGrade;
+	slips?: number | null;
+	seconds?: number | null;
+	heard?: boolean;
+	note?: string;
+};
+
+export type CheckIn = {
+	result: 'masuk' | 'sudah' | 'tiada_kelas';
+	name: string;
+	student_id: string;
+	class?: string;
+	status?: 'hadir' | 'lewat';
+};
+
+export type ProgressOverview = {
+	id: string;
+	name: string;
+	reached: string;
+	phone: string;
+	last_day: string | null;
+	home_days: number;
+	repeats: number;
+	came: number;
+	meetings: number;
+	class_id: string | null;
+};
+
+export type MyProgress = { card_code: string; name: string; rows: ProgressRow[] };
 
 export type FeeRow = {
 	id: string;
@@ -611,6 +678,7 @@ export type Database = {
 			>;
 			enrolments: ReadOnly<EnrolmentRow>;
 			attendance: ReadOnly<AttendanceRow>;
+			progress: ReadOnly<ProgressRow>;
 			fees: ReadOnly<FeeRow>;
 			enquiries: StaffEdited<
 				EnquiryRow,
@@ -726,6 +794,17 @@ export type Database = {
 			};
 			pay_signup: { Args: { p_id: string; p_method: string }; Returns: undefined };
 			link_student: { Args: { p_learner: string; p_code: string }; Returns: string };
+			check_in: { Args: { p_code: string }; Returns: CheckIn };
+			check_in_by_name: { Args: { p_student: string }; Returns: CheckIn };
+			new_card: { Args: { p_student: string }; Returns: string };
+			save_progress: {
+				Args: { p_student: string; p: ProgressDraft; p_label: string };
+				Returns: undefined;
+			};
+			save_practice: { Args: { p_learner: string; p: ProgressDraft }; Returns: undefined };
+			void_progress: { Args: { p_key: string }; Returns: undefined };
+			my_progress: { Args: { p_learner: string }; Returns: MyProgress | null };
+			progress_overview: { Args: Record<never, never>; Returns: ProgressOverview[] };
 			my_academy: { Args: { p_learner: string }; Returns: MyAcademy | null };
 			pay_info: { Args: Record<never, never>; Returns: PayInfo | null };
 			submit_tasmik: {

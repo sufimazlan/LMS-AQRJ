@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Download from '@lucide/svelte/icons/download';
@@ -78,7 +78,9 @@
 			const { makePdf, pdfName } = await import('#lib/office/pdf.js');
 			const { pngFrom } = await import('#lib/office/image.js');
 			const logo =
-				current.unit_id === 'aqrj' ? await pngFrom('/icons/logo.webp').catch(() => null) : null;
+				current.unit_id === 'aqrj'
+					? await pngFrom(asset('/icons/logo.webp')).catch(() => null)
+					: null;
 			const bytes = await makePdf(
 				$state.snapshot(current) as DocumentRow,
 				$state.snapshot(unit),

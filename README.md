@@ -59,3 +59,6 @@ Without the Supabase values the app still runs; the sign-in page says it is not 
 - Allow search engines: edit `static/robots.txt` and remove `noindex` from `src/app.html`.
 
 This repository is public. Never commit secrets, learner data or recordings.
+
+Verse counts and page starts are from the [Tanzil Project](https://tanzil.net) (CC BY 3.0). The
+recitation listener is [Tilawa](https://github.com/yazinsai/tilawa) (MIT).

@@ -2,8 +2,10 @@
 	import { resolve } from '$app/paths';
 	import ArrowDownLeft from '@lucide/svelte/icons/arrow-down-left';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+	import ChartNoAxesColumnIncreasing from '@lucide/svelte/icons/chart-no-axes-column-increasing';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import FileText from '@lucide/svelte/icons/file-text';
+	import QrCode from '@lucide/svelte/icons/qr-code';
 	import ScanLine from '@lucide/svelte/icons/scan-line';
 	import CalendarHeart from '@lucide/svelte/icons/calendar-heart';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
@@ -227,6 +229,12 @@
 			aria-label={m.urus_quick()}
 			class="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3 lg:grid-cols-2"
 		>
+			<a href={resolve(`${base}/daftar-masuk`)} class={quick}>
+				<QrCode size={26} aria-hidden="true" />{m.menu_checkin()}
+			</a>
+			<a href={resolve(`${base}/kemajuan`)} class={quick}>
+				<ChartNoAxesColumnIncreasing size={26} aria-hidden="true" />{m.menu_progress()}
+			</a>
 			<a href="{resolve(`${base}/transaksi/baru`)}?arah=masuk" class={quick}>
 				<ArrowDownLeft size={26} aria-hidden="true" />{m.urus_money_in()}
 			</a>

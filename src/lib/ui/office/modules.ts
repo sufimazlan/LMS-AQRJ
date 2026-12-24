@@ -4,12 +4,14 @@ import BookOpen from '@lucide/svelte/icons/book-open';
 import BookText from '@lucide/svelte/icons/book-text';
 import CalendarHeart from '@lucide/svelte/icons/calendar-heart';
 import Clapperboard from '@lucide/svelte/icons/clapperboard';
+import ChartNoAxesColumnIncreasing from '@lucide/svelte/icons/chart-no-axes-column-increasing';
 import FileText from '@lucide/svelte/icons/file-text';
 import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 import HandCoins from '@lucide/svelte/icons/hand-coins';
 import Megaphone from '@lucide/svelte/icons/megaphone';
 import MessageCircleQuestion from '@lucide/svelte/icons/message-circle-question-mark';
 import Mic from '@lucide/svelte/icons/mic';
+import QrCode from '@lucide/svelte/icons/qr-code';
 import ScanLine from '@lucide/svelte/icons/scan-line';
 import Users from '@lucide/svelte/icons/users';
 import Wallet from '@lucide/svelte/icons/wallet';
@@ -20,6 +22,16 @@ export const GROUPS = [
 	{
 		title: m.menu_students,
 		items: [
+			{
+				href: resolve('/(app)/(dilindungi)/urus/daftar-masuk'),
+				label: m.menu_checkin,
+				icon: QrCode
+			},
+			{
+				href: resolve('/(app)/(dilindungi)/urus/kemajuan'),
+				label: m.menu_progress,
+				icon: ChartNoAxesColumnIncreasing
+			},
 			{
 				href: resolve('/(app)/(dilindungi)/urus/kelas'),
 				label: m.menu_classes,

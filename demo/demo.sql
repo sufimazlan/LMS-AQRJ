@@ -45,6 +45,8 @@ from unnest(
 ) with ordinality v (name, age, g, parent, reached, ago, note, n);
 update public.students set learner_id = '00000000-0000-4000-8000-0000000000b1' where name like 'Aisyah%';
 update public.students set learner_id = '00000000-0000-4000-8000-0000000000b3' where name = 'Hassan Ahmad';
+-- The same in every browser, so a card shown on one device can be scanned by another.
+update public.students set card_code = 'KAD2' || right(join_code, 4);
 -- Irfan is not connected yet, so the code can be tried: DEMO 2222.
 
 insert into public.enrolments (class_id, student_id, started_on)
@@ -61,6 +63,59 @@ from public.enrolments e join public.classes c on c.id = e.class_id
 cross join generate_series(private.today() - 35, private.today() - 1, interval '1 day') d
 cross join lateral (select abs(hashtext(e.id::text || d::text)) % 100 as h) r
 where extract(dow from d)::smallint = any (c.days) and d::date >= e.started_on;
+
+-- A class that is always on, so that checking in can be tried at any hour. The page sets its
+-- time when it opens.
+insert into public.classes (id, name, teacher_name, days, starts, ends, place, capacity, fee_sen) values
+	('00000000-0000-4000-8000-0000000000c5', 'Kelas Percubaan', 'Ustazah Noorhayati', '{0,1,2,3,4,5,6}', '09:00', '23:00', 'Dewan AQRJ', 10, 0);
+insert into public.enrolments (class_id, student_id, started_on)
+select '00000000-0000-4000-8000-0000000000c5', id, private.today() from public.students
+where name in ('Aisyah binti Farid', 'Hassan Ahmad', 'Nur Alya', 'Adam Haziq', 'Puan Rohani');
+
+-- One reading for each time a student came, ending where the student is now.
+insert into public.progress (client_key, student_id, day, kind, book, surah, first, last, grade, slips, place, label, recorded_by, created_at)
+select gen_random_uuid(), r.id, r.day, case when r.iqra then 'iqra' else 'quran' end,
+	case when r.iqra then (r.at - 1) / 30 + 1 end, case when not r.iqra then r.surah end,
+	case when r.iqra then (r.at - 1) % 30 + 1 else r.at end, case when r.iqra then (r.at - 1) % 30 + 1 else r.at + 4 end,
+	case when r.back < 3 and r.name = 'Puan Rohani' then 'ulang' when abs(hashtext(r.id::text || r.day::text)) % 100 < 12 then 'ulang' else 'lancar' end,
+	null, 'kelas',
+	case when r.iqra then 'Iqra’ ' || (r.at - 1) / 30 + 1 || ', m/s ' || (r.at - 1) % 30 + 1
+		else (array['Al-Baqarah', 'Ali ‘Imran', 'An-Nisa’'])[r.surah - 1] || ' ' || r.at || '–' || r.at + 4 end,
+	'00000000-0000-4000-8000-0000000000a2', (r.day + time '18:00') at time zone 'Asia/Kuala_Lumpur'
+from (
+	select x.*, case when iqra then greatest(1, (level - 1) * 30 + 18 - back)
+			else greatest(1, (array[56, 210, 270, 150, 100])[level] - back * 5) end as at,
+		case when level <= 3 then 2 when level = 4 then 3 else 4 end as surah
+	from (
+		select s.id, s.name, a.day, s.reached like 'Iqra%' as iqra, right(s.reached, 1)::int as level,
+			(row_number() over (partition by s.id order by a.day desc) - 1)::int as back
+		from public.students s join public.attendance a on a.student_id = s.id and a.status in ('hadir', 'lewat')
+		where s.reached ~ '[1-6]$' and not (s.name = 'Encik Zainal' and a.day > private.today() - 18)) x) r;
+
+-- Short surahs from memory, and practice at home.
+insert into public.progress (client_key, student_id, day, kind, surah, first, last, grade, slips, seconds, heard, place, recorded_by, created_at)
+select gen_random_uuid(), s.id, private.today() - v.ago, v.kind, v.surah, 1, v.last, v.grade, v.slips, v.seconds, v.heard, v.place,
+	case when v.place = 'kelas' then '00000000-0000-4000-8000-0000000000a2'::uuid when s.name like 'Aisyah%' then '00000000-0000-4000-8000-0000000000a3' else '00000000-0000-4000-8000-0000000000a4' end,
+	now() - make_interval(days => v.ago, hours => 1)
+from (values
+	('Aisyah%', 24, 'hafazan', 1, 7, 'lancar', 0, 40, false, 'kelas'),
+	('Aisyah%', 12, 'hafazan', 114, 6, 'lancar', 1, 30, true, 'kelas'),
+	('Aisyah%', 5, 'hafazan', 112, 4, 'lancar', 0, 20, true, 'kelas'),
+	('Aisyah%', 2, 'hafazan', 112, 4, null, 0, 25, true, 'rumah'),
+	('Aisyah%', 1, 'hafazan', 113, 5, null, 2, 60, true, 'rumah'),
+	('Hassan%', 30, 'hafazan', 1, 7, 'lancar', 0, 45, true, 'kelas'),
+	('Hassan%', 26, 'hafazan', 114, 6, 'lancar', 0, 30, true, 'kelas'),
+	('Hassan%', 21, 'hafazan', 113, 5, 'lancar', 1, 30, true, 'kelas'),
+	('Hassan%', 16, 'hafazan', 112, 4, 'lancar', 0, 20, true, 'kelas'),
+	('Hassan%', 9, 'hafazan', 110, 3, 'lancar', 0, 25, true, 'kelas'),
+	('Hassan%', 6, 'hafazan', 103, 3, 'lancar', 0, 20, true, 'kelas'),
+	('Hassan%', 3, 'quran', 36, 12, null, 1, 240, true, 'rumah'),
+	('Hassan%', 1, 'quran', 67, 10, null, 0, 300, true, 'rumah')
+) v (who, ago, kind, surah, last, grade, slips, seconds, heard, place) join public.students s on s.name like v.who;
+update public.students s set reached = x.label from (
+	select distinct on (student_id) student_id, label from public.progress
+	where place = 'kelas' and kind <> 'hafazan' order by student_id, created_at desc) x
+where x.student_id = s.id;
 
 -- Three finished months of money, then this month.
 insert into public.transactions (client_key, unit_id, direction, amount_sen, category, method, occurred_on, party, note, created_by, reviewed_by, reviewed_at)

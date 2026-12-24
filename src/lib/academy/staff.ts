@@ -5,6 +5,7 @@ import { getSupabase } from '#lib/supabase/client.js';
 import type {
 	AttendanceRow,
 	AttendanceStatus,
+	CheckIn,
 	ClassRow,
 	Database,
 	EbookOrder,
@@ -18,6 +19,9 @@ import type {
 	PlanId,
 	PostRow,
 	ProgramRow,
+	ProgressDraft,
+	ProgressOverview,
+	ProgressRow,
 	SignupRow,
 	StaffQuestion,
 	StudentRow,
@@ -88,6 +92,43 @@ export const studentAttendance = (studentId: string): Promise<AttendanceRow[]> =
 
 export const saveAttendance = (classId: string, day: Day, rows: Record<string, AttendanceStatus>) =>
 	done(rpc().rpc('save_attendance', { p_class: classId, p_day: day, p_rows: rows }));
+
+export const checkIn = async (code: string): Promise<CheckIn> => {
+	const answer = await ask(rpc().rpc('check_in', { p_code: code }));
+	nudgePush();
+	return answer;
+};
+
+export const checkInByName = async (studentId: string): Promise<CheckIn> => {
+	const answer = await ask(rpc().rpc('check_in_by_name', { p_student: studentId }));
+	nudgePush();
+	return answer;
+};
+
+export const newCard = (studentId: string): Promise<string> =>
+	ask(rpc().rpc('new_card', { p_student: studentId }));
+
+// Progress ---------------------------------------------------------------------------
+
+export const progressOverview = (): Promise<ProgressOverview[]> =>
+	ask(rpc().rpc('progress_overview'));
+
+export const studentProgress = (studentId: string): Promise<ProgressRow[]> =>
+	ask(
+		getSupabase()
+			.from('progress')
+			.select('*')
+			.eq('student_id', studentId)
+			.is('voided_at', null)
+			.order('day', { ascending: false })
+			.order('created_at', { ascending: false })
+			.limit(1000)
+	);
+
+export const saveProgress = (studentId: string, draft: ProgressDraft, label: string) =>
+	done(rpc().rpc('save_progress', { p_student: studentId, p: draft, p_label: label }));
+
+export const voidProgress = (key: string) => done(rpc().rpc('void_progress', { p_key: key }));
 
 // Fees ------------------------------------------------------------------------------
 

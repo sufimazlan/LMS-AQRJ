@@ -5,6 +5,7 @@
 	import BookText from '@lucide/svelte/icons/book-text';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import CalendarHeart from '@lucide/svelte/icons/calendar-heart';
+	import ChartNoAxesColumnIncreasing from '@lucide/svelte/icons/chart-no-axes-column-increasing';
 	import HandCoins from '@lucide/svelte/icons/hand-coins';
 	import Mic from '@lucide/svelte/icons/mic';
 	import Play from '@lucide/svelte/icons/play';
@@ -74,6 +75,13 @@
 			href: resolve(`${base}/tasmik`),
 			label: small ? m.tile_read() : m.nav_tasmik(),
 			icon: Mic,
+			tone: 'leaf',
+			show: true
+		},
+		{
+			href: resolve(`${base}/kemajuan`),
+			label: small ? m.mine_progress_kid() : m.mine_progress(),
+			icon: small ? Star : ChartNoAxesColumnIncreasing,
 			tone: 'leaf',
 			show: true
 		},

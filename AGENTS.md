@@ -16,6 +16,7 @@ Read `docs/adr/` first. Then keep to these rules.
 5. **Weight.** Heavy modules (video player, recorder, PDF) are dynamic imports.
    Do not raise a budget in `scripts/check-bundle.mjs` without a decision record.
    Learners' pages must not import `src/lib/office/api.ts`, the PDF maker or the scanner.
+   The recitation listener is always a dynamic import, with `telemetry: false` (ADR 0005).
 6. **Quran content.** Show references only. No Quran text and no scanned pages until
    AQRJ confirms the source and approval.
 7. **Public repository.** No secrets, no real learner data, no recordings.

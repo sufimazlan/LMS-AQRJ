@@ -12,13 +12,13 @@
 	}: { title: string; say?: string; back?: string | null } = $props();
 </script>
 
-<header class="mb-5 flex items-center gap-2">
+<header class="mb-5 flex flex-wrap items-center gap-2">
 	{#if back}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolved it -->
 		<a href={back} class="btn btn-quiet -ml-3 px-3" aria-label={m.common_back()}>
 			<ArrowLeft size={28} aria-hidden="true" />
 		</a>
 	{/if}
-	<h1 class="min-w-0 flex-1 text-3xl leading-tight font-bold">{title}</h1>
+	<h1 class="min-w-min flex-1 text-3xl leading-tight font-bold">{title}</h1>
 	{#if say}<Speak text={say} />{/if}
 </header>

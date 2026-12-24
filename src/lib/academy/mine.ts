@@ -5,9 +5,11 @@ import type {
 	MyAcademy,
 	MyEbook,
 	MyPlan,
+	MyProgress,
 	OpenProgram,
 	PayInfo,
 	PlanId,
+	ProgressDraft,
 	TasmikRow
 } from '#lib/supabase/database.types.js';
 
@@ -109,3 +111,9 @@ export const submitTasmik = (
 			p_consent_version: agreed ? PRIVACY_NOTICE_VERSION : null
 		})
 	);
+
+export const myProgress = (learnerId: string): Promise<MyProgress | null> =>
+	get(getSupabase().rpc('my_progress', { p_learner: learnerId }));
+
+export const savePractice = (learnerId: string, draft: ProgressDraft) =>
+	send(getSupabase().rpc('save_practice', { p_learner: learnerId, p: draft }));

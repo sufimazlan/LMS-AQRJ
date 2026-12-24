@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import BookOpenCheck from '@lucide/svelte/icons/book-open-check';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import QrCode from '@lucide/svelte/icons/qr-code';
 	import Search from '@lucide/svelte/icons/search';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
 	import Video from '@lucide/svelte/icons/video';
@@ -79,14 +81,18 @@
 			const rows = await listAttendance(room.id, wanted);
 			if (wanted !== day) return;
 			saved = Object.fromEntries(rows.map((row) => [row.student_id, row.status]));
-			marks = { ...saved };
+			// Someone quick may have marked a name before this answer came.
+			marks = { ...saved, ...marks };
 		});
 	});
 
 	function move(step: number) {
 		let next = addDays(day, step);
 		while (!room.days.includes(weekday(next))) next = addDays(next, step);
-		if (next <= today()) picked = next;
+		if (next > today()) return;
+		marks = {};
+		saved = {};
+		picked = next;
 	}
 
 	const save = () =>
@@ -154,6 +160,14 @@
 			>
 				<Check size={24} aria-hidden="true" />{m.class_all_present()}
 			</button>
+			{#if day === today()}
+				<a
+					href={resolve('/(app)/(dilindungi)/urus/daftar-masuk')}
+					class="btn btn-secondary btn-lg w-full"
+				>
+					<QrCode size={24} aria-hidden="true" />{m.in_title()}
+				</a>
+			{/if}
 			<ul class="space-y-3">
 				{#each members as student (student.id)}
 					<li class="card p-4">
@@ -164,6 +178,12 @@
 							{student.name}
 						</a>
 						{#if student.reached}<span class="block text-ink-soft">{student.reached}</span>{/if}
+						<a
+							href="{resolve('/(app)/(dilindungi)/urus/kemajuan')}?id={student.id}"
+							class="btn btn-quiet mt-1 -ml-4"
+						>
+							<BookOpenCheck size={22} aria-hidden="true" />{m.prog_record()}
+						</a>
 						<div
 							class="mt-3 grid grid-cols-4 gap-2"
 							role="group"
