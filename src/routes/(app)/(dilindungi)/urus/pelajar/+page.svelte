@@ -154,7 +154,7 @@
 					card_code: row.card_code,
 					className: classesOf(row.id).join(', ')
 				})),
-				await pngFrom(asset('/icons/logo.webp')).catch(() => null)
+				await pngFrom(asset('icons/logo.webp')).catch(() => null)
 			);
 			download(new Blob([bytes], { type: 'application/pdf' }), 'kad-pelajar-aqrj.pdf');
 		});

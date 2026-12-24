@@ -79,7 +79,7 @@
 			const { pngFrom } = await import('#lib/office/image.js');
 			const logo =
 				current.unit_id === 'aqrj'
-					? await pngFrom(asset('/icons/logo.webp')).catch(() => null)
+					? await pngFrom(asset('icons/logo.webp')).catch(() => null)
 					: null;
 			const bytes = await makePdf(
 				$state.snapshot(current) as DocumentRow,
