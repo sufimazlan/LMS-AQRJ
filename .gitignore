@@ -31,5 +31,9 @@ worker-configuration.d.ts
 # Local secrets for wrangler
 .dev.vars
 
-# Copied from node_modules by scripts/copy-ocr.mjs
+# Copied or downloaded by scripts/copy-ocr.mjs and scripts/copy-listener.mjs
 /static/ocr/
+/static/dengar/
+
+# The try-it-yourself build
+/.demo/

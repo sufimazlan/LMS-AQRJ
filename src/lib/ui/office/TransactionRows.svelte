@@ -19,7 +19,7 @@
 	const detail = resolve('/(app)/(dilindungi)/urus/transaksi/butiran');
 </script>
 
-<ul class="divide-y divide-sand-200 overflow-hidden rounded-2xl border border-sand-200 bg-white">
+<ul class="divide-y divide-sand-200 overflow-hidden rounded-3xl bg-white shadow-sm">
 	{#each rows as row (row.id)}
 		{@const income = row.direction === 'masuk'}
 		<li>

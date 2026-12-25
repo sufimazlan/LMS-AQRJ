@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { mine } from '#lib/academy/mine.svelte.js';
 	import { auth } from '#lib/auth/session.svelte.js';
 	import { courses } from '#lib/courses/store.svelte.js';
 	import { learners } from '#lib/learners/store.svelte.js';
@@ -18,6 +19,7 @@
 		if (auth.status === 'signed-out' || auth.status === 'unconfigured') {
 			learners.reset();
 			courses.reset();
+			mine.reset();
 			inbox.reset();
 			// Without a connection the session cannot be checked, so keep the role then.
 			if (auth.status === 'signed-out') office.reset();

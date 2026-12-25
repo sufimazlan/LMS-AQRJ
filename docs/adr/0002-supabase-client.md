@@ -20,6 +20,13 @@ About 30 lines of glue that copy what `createClient` does: the project key and t
 session token are added to every database request. If Supabase changes how keys are
 sent, compare `withSession` with `fetchWithAuth` in supabase-js.
 
+## Unused sign-in methods (2026-12-25)
+
+`auth-js` also loads passkeys, crypto wallets and the server-only admin calls. The app uses
+none of them, so `vite.config.ts` puts `src/lib/supabase/unused-auth.ts` in their place. That
+saves about 5 kB on every app page. If an update of `auth-js` needs a name that is not there,
+the build stops and says which. To use passkeys one day, take that plugin out.
+
 ## Switching back
 
 Needed if the browser ever uses Realtime or Supabase Storage. Install

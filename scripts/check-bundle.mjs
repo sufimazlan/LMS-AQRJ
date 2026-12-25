@@ -6,6 +6,7 @@
 //   1. Public pages (landing, privacy, offline) ship no JavaScript at all.
 //   2. No app page needs more JavaScript on first load than the budget below.
 //   3. The stylesheet stays within its budget.
+//   4. The build includes the sign-in code, so the sizes are the real ones.
 //
 // Sizes are gzipped, which is close to what a phone downloads. If a check
 // fails, look for a new dependency or a missing dynamic import before raising
@@ -103,6 +104,18 @@ const cssBytes = files
 
 if (cssBytes > BUDGET.css * 1024) {
 	problems.push(`The stylesheets add up to ${kb(cssBytes)}. The budget is ${BUDGET.css} kB.`);
+}
+
+// 4. Without the two PUBLIC_SUPABASE values the build leaves out the sign-in code, and every
+//    page looks about 20 kB lighter than it is.
+const hasSignIn = files.some(
+	(path) => path.endsWith('.js') && readFileSync(path, 'utf8').includes('grant_type=pkce')
+);
+if (!hasSignIn) {
+	problems.push(
+		'The sign-in code is missing, so these sizes are too low. Set PUBLIC_SUPABASE_URL and ' +
+			'PUBLIC_SUPABASE_PUBLISHABLE_KEY (any value will do, see .github/workflows/ci.yml) and build again.'
+	);
 }
 
 // Report.

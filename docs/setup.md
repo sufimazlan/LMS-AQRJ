@@ -7,7 +7,7 @@ You do these steps in your own accounts. Nobody else needs your passwords.
 1. Create a project at supabase.com. Region: **Southeast Asia (Singapore)**.
 2. SQL Editor: paste and run each file in `supabase/migrations/`, oldest first.
    (Or with the CLI: `npx supabase link` then `npx supabase db push`.)
-   Then run `supabase/seed.sql` once to load the draft syllabus.
+   Then run `supabase/seed.sql` once to load the draft syllabus. Never run anything from `demo/`.
 3. Project Settings, API Keys: copy the **Project URL** and the **publishable key**.
    The publishable key is safe in the browser. Never use the secret key in this app's browser code.
 4. Authentication, URL Configuration:

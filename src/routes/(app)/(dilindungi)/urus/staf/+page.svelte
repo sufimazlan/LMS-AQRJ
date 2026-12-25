@@ -63,7 +63,7 @@
 		{#if message}<Notice tone="success">{message}</Notice>{/if}
 		{#if failure}<Notice tone="error">{failure}</Notice>{/if}
 
-		<ul class="divide-y divide-sand-200 rounded-2xl border border-sand-200 bg-white">
+		<ul class="rows">
 			{#each staff as person (person.email)}
 				<li class="px-4 py-3">
 					<div class="flex items-center gap-3">

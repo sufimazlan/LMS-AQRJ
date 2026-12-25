@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { auth } from '#lib/auth/session.svelte.js';
+	import { textSize } from '#lib/office/textsize.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getSupabase } from '#lib/supabase/client.js';
 	import Logo from '#lib/ui/Logo.svelte';
@@ -17,6 +18,7 @@
 	let codeBusy = $state(false);
 	let codeFailed = $state(false);
 
+	$effect(() => textSize.start('besar'));
 	$effect(() => {
 		if (auth.status === 'signed-in') {
 			void goto(resolve('/(app)/(dilindungi)/mula'), { replace: true });
@@ -84,7 +86,7 @@
 
 <main class="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-10">
 	<a href={resolve('/(public)')} class="mx-auto" aria-label={m.common_back()}>
-		<Logo size={56} />
+		<Logo size={120} />
 	</a>
 	<h1 class="mt-6 text-center text-3xl font-bold">{m.signin_title()}</h1>
 	<p class="mt-2 text-center text-lg text-ink-soft">{m.signin_lead()}</p>
@@ -124,7 +126,7 @@
 
 			<button
 				type="button"
-				class="btn btn-primary w-full"
+				class="btn btn-primary min-h-16 w-full text-xl"
 				onclick={signInWithGoogle}
 				disabled={googleBusy || step === 'sending'}
 			>
@@ -144,21 +146,23 @@
 						id="email"
 						name="email"
 						type="email"
-						class="field"
+						class="field min-h-14 text-lg"
 						autocomplete="email"
 						inputmode="email"
 						required
 						bind:value={email}
 					/>
 				</div>
-				<button type="submit" class="btn btn-secondary w-full" disabled={step === 'sending'}>
+				<button type="submit" class="btn btn-secondary btn-lg w-full" disabled={step === 'sending'}>
 					{step === 'sending' ? m.signin_email_sending() : m.signin_email_submit()}
 				</button>
 			</form>
 		{/if}
 	</div>
 
-	<p class="mt-8 text-center text-sm text-ink-soft">
+	<a href={resolve('/(app)/daftar')} class="btn btn-quiet btn-lg mt-4 w-full">{m.ask_title()}</a>
+
+	<p class="mt-6 text-center text-sm text-ink-soft">
 		{m.signin_privacy_note()}
 		<a href={resolve('/(public)/privasi')} class="underline underline-offset-4">
 			{m.footer_privacy()}</a

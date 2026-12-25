@@ -1,4 +1,4 @@
-import { planIncludes, type PlanId } from '#lib/content/site.js';
+import { planIncludes, type PlanId } from '#lib/content/plan-order.js';
 
 export type LessonSummary = {
 	id: string;

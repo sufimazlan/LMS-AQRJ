@@ -3,11 +3,14 @@
 	import { resolve } from '$app/paths';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { learners } from '#lib/learners/store.svelte.js';
+	import { textSize } from '#lib/office/textsize.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import Logo from '#lib/ui/Logo.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 
 	$effect(() => {
+		textSize.start('besar');
 		void learners.load();
 	});
 
@@ -33,7 +36,8 @@
 </svelte:head>
 
 <main class="mx-auto w-full max-w-md px-4 py-10">
-	<h1 class="text-3xl font-bold">{m.pick_title()}</h1>
+	<Logo size={88} />
+	<h1 class="mt-4 text-3xl font-bold">{m.pick_title()}</h1>
 	<p class="mt-2 text-lg text-ink-soft">{m.pick_lead()}</p>
 
 	{#if learners.loadFailed}
@@ -52,18 +56,18 @@
 					<button
 						type="button"
 						class={[
-							'card flex w-full items-center gap-4 text-left hover:border-brand-400',
-							learner.id === learners.activeId && 'border-brand-500'
+							'card flex w-full items-center gap-4 text-left hover:bg-brand-50',
+							learner.id === learners.activeId && 'ring-3 ring-brand-700'
 						]}
 						onclick={() => choose(learner.id)}
 					>
 						<span
-							class="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xl font-bold text-white"
+							class="arch flex h-20 w-16 shrink-0 items-end justify-center bg-brand-700 pb-3 text-3xl font-bold text-white"
 							aria-hidden="true"
 						>
 							{initial(learner.display_name)}
 						</span>
-						<span class="min-w-0 flex-1 truncate text-lg font-semibold">
+						<span class="min-w-0 flex-1 text-2xl leading-tight font-bold">
 							{learner.display_name}
 						</span>
 						{#if learner.is_self}
@@ -76,7 +80,10 @@
 			{/each}
 		</ul>
 
-		<a href={resolve('/(app)/(dilindungi)/pilih/baru')} class="btn btn-secondary mt-6 w-full">
+		<a
+			href={resolve('/(app)/(dilindungi)/pilih/baru')}
+			class="btn btn-secondary btn-lg mt-6 w-full"
+		>
 			<Plus size={20} aria-hidden="true" />
 			{m.pick_add()}
 		</a>

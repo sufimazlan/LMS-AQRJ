@@ -19,9 +19,11 @@
 </script>
 
 {#if office.isStaff}
-	<div class="md:flex">
+	<div class="lg:flex">
 		<OfficeNav />
-		<main class="mx-auto w-full max-w-6xl px-4 pt-5 pb-36 md:px-8 md:pb-12">
+		<main
+			class="mx-auto w-full max-w-6xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-36 md:px-8 lg:pb-12"
+		>
 			{@render children()}
 		</main>
 	</div>

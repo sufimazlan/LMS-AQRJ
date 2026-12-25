@@ -8,7 +8,6 @@
 	import type { NotificationRow } from '#lib/supabase/database.types.js';
 	import EmptyState from './EmptyState.svelte';
 	import Notice from './Notice.svelte';
-	import PushCard from './PushCard.svelte';
 	import Spinner from './Spinner.svelte';
 
 	function when(row: NotificationRow): string {
@@ -26,7 +25,9 @@
 </script>
 
 <div class="space-y-4">
-	<PushCard quiet />
+	{#await import('#lib/ui/PushCard.svelte') then { default: PushCard }}<PushCard
+			quiet
+		/>{:catch}<!-- The page works without it. -->{/await}
 
 	{#if inbox.list === null}
 		{#if inbox.failed}<Notice tone="error">{m.urus_err_offline()}</Notice>{:else}<Spinner />{/if}
@@ -43,9 +44,7 @@
 				{m.notify_mark_all()}
 			</button>
 		{/if}
-		<ul
-			class="divide-y divide-sand-200 overflow-hidden rounded-2xl border border-sand-200 bg-white"
-		>
+		<ul class="divide-y divide-sand-200 overflow-hidden rounded-3xl bg-white shadow-sm">
 			{#each inbox.list as row (row.id)}
 				<li>
 					<button

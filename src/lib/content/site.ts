@@ -2,47 +2,12 @@
 // AQRJ staff can change this file without touching any page code.
 //
 // The syllabus is marked DRAF: a placeholder for AQRJ to confirm or replace.
+// Plans and prices are in plans.ts, next to this file.
 // Text here is in Bahasa Melayu because the public pages are BM only.
 
-/** What a learner needs to open a level. Each plan includes the ones before it. */
-export type PlanId = 'percuma' | 'asas' | 'penuh';
+import type { PlanId } from './plans.js';
 
-export const PLAN_ORDER: readonly PlanId[] = ['percuma', 'asas', 'penuh'];
-
-export type Plan = {
-	id: PlanId;
-	name: string;
-	/** Ringgit a month. 0 means free. */
-	priceRm: number;
-	summary: string;
-	features: string[];
-	highlight?: boolean;
-};
-
-export const PLANS: readonly Plan[] = [
-	{
-		id: 'percuma',
-		name: 'Percuma',
-		priceRm: 0,
-		summary: 'Cuba dahulu. Tiada kad, tiada bayaran.',
-		features: ['Tahap 1 dan 2', 'Video pelajaran pendek', 'Kuiz dan jejak kemajuan']
-	},
-	{
-		id: 'asas',
-		name: 'Asas',
-		priceRm: 29,
-		summary: 'Separuh pertama silibus: daripada kenal huruf hingga lancar Iqra’.',
-		features: ['Tahap 1 hingga 4', 'Semua dalam pelan Percuma', 'Semakan bacaan oleh ustazah']
-	},
-	{
-		id: 'penuh',
-		name: 'Penuh',
-		priceRm: 49,
-		summary: 'Silibus penuh: Iqra’, tajwid, tilawah dan hafazan.',
-		features: ['Semua 8 tahap', 'Semua dalam pelan Asas', 'Kelas talaqqi langsung dan sijil'],
-		highlight: true
-	}
-];
+export * from './plans.js';
 
 export type SyllabusLevel = {
 	number: number;
@@ -127,8 +92,3 @@ export const TEACHER = {
 		'Mengajar semua peringkat umur, daripada kanak-kanak hingga dewasa'
 	]
 };
-
-/** True when `owned` opens a level that needs `needed`. */
-export function planIncludes(owned: PlanId, needed: PlanId): boolean {
-	return PLAN_ORDER.indexOf(owned) >= PLAN_ORDER.indexOf(needed);
-}

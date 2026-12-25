@@ -10,6 +10,8 @@ export function problemText(error: unknown): string {
 			return m.urus_err_not_allowed();
 		case 'rejected':
 			return m.urus_err_rejected();
+		case 'full':
+			return m.urus_err_full();
 		default:
 			return m.common_error_generic();
 	}
