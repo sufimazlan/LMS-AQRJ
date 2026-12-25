@@ -14,7 +14,8 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter(),
+			// Its own config file, because worker/index.ts wraps what the adapter writes.
+			adapter: adapter({ config: 'wrangler.adapter.jsonc' }),
 			// The app is always served from the root of its domain. Root-relative
 			// links keep working when the service worker answers one address with
 			// another page (the offline page, or an app shell).

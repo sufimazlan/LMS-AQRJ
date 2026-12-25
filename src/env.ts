@@ -33,5 +33,11 @@ export const variables = defineEnvVars({
 		static: true,
 		description: 'Supabase publishable (anon) key. Safe in browsers; RLS protects the data.',
 		schema: optionalText
+	},
+	PUBLIC_VAPID_KEY: {
+		public: true,
+		static: true,
+		description: 'Public key for push notifications, from "npm run vapid". Empty turns push off.',
+		schema: optionalText
 	}
 });

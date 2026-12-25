@@ -15,7 +15,11 @@ Read `docs/adr/` first. Then keep to these rules.
    goes in `src/lib/content/site.ts`.
 5. **Weight.** Heavy modules (video player, recorder, PDF) are dynamic imports.
    Do not raise a budget in `scripts/check-bundle.mjs` without a decision record.
+   Learners' pages must not import `src/lib/office/api.ts`, the PDF maker or the scanner.
 6. **Quran content.** Show references only. No Quran text and no scanned pages until
    AQRJ confirms the source and approval.
 7. **Public repository.** No secrets, no real learner data, no recordings.
-8. Before a pull request: `npm run check && npm run lint && npm test && npm run build && npm run check:bundle`.
+8. **Staff area (`/urus`).** Read ADR 0003. Money is whole sen, nothing is deleted, days are
+   Malaysian days, every record belongs to a business. Text stays readable at the largest
+   text size on a 360 px phone.
+9. Before a pull request: `npm run check && npm run lint && npm test && npm run build && npm run check:bundle`.

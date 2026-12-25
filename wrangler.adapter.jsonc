@@ -1,0 +1,10 @@
+{
+	// Used only while building: tells SvelteKit where to write its own Worker file.
+	// Deploys use wrangler.jsonc, whose entry (worker/index.ts) wraps that file.
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "aqrj-lms",
+	"compatibility_date": "2026-11-16",
+	"compatibility_flags": ["nodejs_als"],
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"assets": { "binding": "ASSETS", "directory": ".svelte-kit/cloudflare" }
+}

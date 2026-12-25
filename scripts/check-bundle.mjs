@@ -19,6 +19,8 @@ const OUTPUT_DIR = '.svelte-kit/cloudflare';
 /** Budgets in kilobytes, gzipped. */
 const BUDGET = {
 	firstLoadJsPerPage: 90,
+	// Staff open these every day from an installed app, so they may carry more (ADR 0003).
+	firstLoadJsPerStaffPage: 105,
 	css: 12
 };
 
@@ -82,10 +84,14 @@ const firstLoads = pages
 	})
 	.sort((a, b) => b.bytes - a.bytes);
 
+/** @param {string} page */
+const budgetFor = (page) =>
+	page.startsWith('/urus') ? BUDGET.firstLoadJsPerStaffPage : BUDGET.firstLoadJsPerPage;
+
 for (const { page, bytes } of firstLoads) {
-	if (bytes > BUDGET.firstLoadJsPerPage * 1024) {
+	if (bytes > budgetFor(page) * 1024) {
 		problems.push(
-			`${page} needs ${kb(bytes)} of JavaScript on first load. The budget is ${BUDGET.firstLoadJsPerPage} kB.`
+			`${page} needs ${kb(bytes)} of JavaScript on first load. The budget is ${budgetFor(page)} kB.`
 		);
 	}
 }
@@ -108,7 +114,9 @@ console.log('First-load JavaScript per app page (gzipped):');
 for (const { page, bytes } of firstLoads) {
 	console.log(`  ${kb(bytes).padStart(9)}  ${page}`);
 }
-console.log(`\nBudget per page: ${BUDGET.firstLoadJsPerPage} kB`);
+console.log(
+	`\nBudget per page: ${BUDGET.firstLoadJsPerPage} kB, staff pages ${BUDGET.firstLoadJsPerStaffPage} kB`
+);
 console.log(`Stylesheets:     ${kb(cssBytes)} of ${BUDGET.css} kB`);
 console.log(`All app JavaScript, every page together: ${kb(allJsBytes)}`);
 

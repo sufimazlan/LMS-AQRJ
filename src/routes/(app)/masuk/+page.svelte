@@ -13,10 +13,13 @@
 	let step = $state<Step>('form');
 	let failed = $state(false);
 	let googleBusy = $state(false);
+	let code = $state('');
+	let codeBusy = $state(false);
+	let codeFailed = $state(false);
 
 	$effect(() => {
 		if (auth.status === 'signed-in') {
-			void goto(resolve('/(app)/(dilindungi)/belajar'), { replace: true });
+			void goto(resolve('/(app)/(dilindungi)/mula'), { replace: true });
 		}
 	});
 
@@ -58,6 +61,21 @@
 			step = 'sent';
 		}
 	}
+
+	// On an iPhone, a link in an e-mail opens Safari, not the app on the home
+	// screen. Typing the code signs in right here, whatever the phone.
+	async function useCode(event: SubmitEvent) {
+		event.preventDefault();
+		codeBusy = true;
+		codeFailed = false;
+		const { error } = await getSupabase().auth.verifyOtp({
+			email: email.trim(),
+			token: code.replace(/\D/g, ''),
+			type: 'email'
+		});
+		codeFailed = error !== null;
+		codeBusy = false;
+	}
 </script>
 
 <svelte:head>
@@ -78,6 +96,27 @@
 			<Notice tone="success" title={m.signin_email_sent_title()}>
 				{m.signin_email_sent_body({ email: email.trim() })}
 			</Notice>
+			<form onsubmit={useCode} class="space-y-3">
+				<div>
+					<label for="code" class="label">{m.signin_code_label()}</label>
+					<input
+						id="code"
+						class="field min-h-16 text-center text-3xl font-bold tracking-widest"
+						inputmode="numeric"
+						autocomplete="one-time-code"
+						maxlength="10"
+						required
+						bind:value={code}
+					/>
+					{#if codeFailed}<p class="error-text" role="alert">{m.signin_code_error()}</p>{/if}
+				</div>
+				<button type="submit" class="btn btn-primary btn-lg w-full" disabled={codeBusy}>
+					{m.landing_sign_in()}
+				</button>
+				<button type="button" class="btn btn-quiet w-full" onclick={() => (step = 'form')}>
+					{m.signin_other_email()}
+				</button>
+			</form>
 		{:else}
 			{#if failed}
 				<Notice tone="error">{m.signin_error()}</Notice>

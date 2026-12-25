@@ -9,7 +9,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
-		"preview": "wrangler dev .svelte-kit/cloudflare/_worker.js --port 4173",
+		"preview": "wrangler dev --port 4173",
 		"deploy": "npm run build && wrangler deploy",
 		"prepare": "npm run types || echo ''",
 		"types": "wrangler types --include-main-module=false && svelte-kit sync",
@@ -19,7 +19,11 @@
 		"format": "prettier --write .",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
-		"check:bundle": "node scripts/check-bundle.mjs"
+		"check:bundle": "node scripts/check-bundle.mjs",
+		"ocr": "node scripts/copy-ocr.mjs",
+		"predev": "npm run ocr",
+		"prebuild": "npm run ocr",
+		"vapid": "node scripts/vapid.mjs"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -30,6 +34,8 @@
 		"@sveltejs/kit": "^3.0.0",
 		"@sveltejs/vite-plugin-svelte": "^7.2.0",
 		"@tailwindcss/vite": "^4.3.0",
+		"@tesseract.js-data/eng": "^1.0.0",
+		"@tesseract.js-data/msa": "^1.0.0",
 		"@types/node": "^22",
 		"eslint": "^10.4.1",
 		"eslint-config-prettier": "^10.1.8",
@@ -41,6 +47,8 @@
 		"svelte": "^5.57.2",
 		"svelte-check": "^4.6.0",
 		"tailwindcss": "^4.3.0",
+		"tesseract.js": "^7.0.0",
+		"tesseract.js-core": "^7.0.0",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.60.1",
 		"vite": "^8.3.0",
@@ -50,7 +58,8 @@
 	"dependencies": {
 		"@lucide/svelte": "^1.73.0",
 		"@supabase/auth-js": "^2.119.0",
-		"@supabase/postgrest-js": "^2.119.0"
+		"@supabase/postgrest-js": "^2.119.0",
+		"pdf-lib": "^1.17.1"
 	},
 	"description": "AQRJ LMS: learning app for Akademi Quran Raudhatul Jannah",
 	"engines": {

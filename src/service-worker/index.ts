@@ -5,6 +5,8 @@
 //   2. Serve those build files from the cache (they never change).
 //   3. For page loads, prefer the network so a new release shows up at once,
 //      but fall back to the cached page when the network is slow or missing.
+//   4. Keep the receipt scanner's files after the first scan (about 8 MB).
+//   5. Show push notifications, and open the right page when one is tapped.
 //
 // It never touches: anything that is not a GET, other sites (Supabase, YouTube),
 // or /api. Learner data is never stored here.
@@ -13,6 +15,11 @@ import { assets, immutable, prerendered } from '$app/manifest';
 import { self } from '$app/service-worker';
 
 const CACHE = `aqrj-${version}`;
+
+// Changes only when the scanner itself is upgraded, so an app update does not
+// make every phone download it again.
+const OCR_CACHE = 'aqrj-ocr-7';
+const ocrPath = '/ocr/';
 
 /** How long a page load may wait for the network before the cached page is used. */
 const NAVIGATION_TIMEOUT_MS = 3000;
@@ -26,7 +33,8 @@ function toPathname(path: string): string {
 // Video is left out: it is streamed when watched, and too big to copy up front.
 const buildFiles = [...immutable, ...assets]
 	.filter((file) => !/\.(mp4|webm)$/.test(file.path))
-	.map((file) => toPathname(file.path));
+	.map((file) => toPathname(file.path))
+	.filter((path) => !path.startsWith(ocrPath));
 const buildFileSet = new Set(buildFiles);
 
 // Public pages and the empty shells of the app pages.
@@ -69,7 +77,9 @@ async function precache(): Promise<void> {
 
 async function deleteOldCaches(): Promise<void> {
 	const names = await caches.keys();
-	await Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name)));
+	await Promise.all(
+		names.filter((name) => name !== CACHE && name !== OCR_CACHE).map((name) => caches.delete(name))
+	);
 }
 
 async function fromCache(pathname: string): Promise<Response | undefined> {
@@ -79,6 +89,16 @@ async function fromCache(pathname: string): Promise<Response | undefined> {
 
 async function buildFile(request: Request, pathname: string): Promise<Response> {
 	return (await fromCache(pathname)) ?? fetch(request);
+}
+
+async function scannerFile(request: Request): Promise<Response> {
+	const cache = await caches.open(OCR_CACHE);
+	const cached = await cache.match(request);
+	if (cached) return cached;
+
+	const response = await fetch(request);
+	if (response.ok) await cache.put(request, response.clone());
+	return response;
 }
 
 async function pageLoad(request: Request, pathname: string): Promise<Response> {
@@ -111,9 +131,51 @@ self.addEventListener('fetch', (event) => {
 	if (url.origin !== self.location.origin) return;
 	if (url.pathname.startsWith(toPathname('api/'))) return;
 
-	if (buildFileSet.has(url.pathname)) {
+	if (url.pathname.startsWith(ocrPath)) {
+		event.respondWith(scannerFile(request));
+	} else if (buildFileSet.has(url.pathname)) {
 		event.respondWith(buildFile(request, url.pathname));
 	} else if (request.mode === 'navigate') {
 		event.respondWith(pageLoad(request, url.pathname));
 	}
+});
+
+self.addEventListener('push', (event) => {
+	const message = (event.data?.json() ?? {}) as {
+		title?: string;
+		body?: string;
+		url?: string;
+		kind?: string;
+	};
+
+	event.waitUntil(
+		self.registration.showNotification(message.title ?? 'AQRJ', {
+			body: message.body ?? '',
+			icon: toPathname('icons/icon-192.png'),
+			badge: toPathname('icons/icon-192.png'),
+			data: { url: message.url ?? '/mula' }
+		})
+	);
+});
+
+self.addEventListener('notificationclick', (event) => {
+	event.notification.close();
+	const { url } = event.notification.data as { url: string };
+	const target = new URL(url, self.location.origin);
+	// Only ever open this app.
+	if (target.origin !== self.location.origin) return;
+
+	event.waitUntil(
+		(async () => {
+			const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+			const open = windows[0];
+			if (open) {
+				await open.focus();
+				// Safari may refuse to move a window it does not control yet.
+				await open.navigate(target.href).catch(() => self.clients.openWindow(target.href));
+			} else {
+				await self.clients.openWindow(target.href);
+			}
+		})()
+	);
 });
