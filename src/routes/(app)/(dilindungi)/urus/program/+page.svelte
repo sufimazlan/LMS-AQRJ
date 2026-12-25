@@ -7,7 +7,8 @@
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import type { ProgramKind, ProgramRow, SignupRow } from '#lib/supabase/database.types.js';
-	import { clockText, programKind } from '#lib/academy/labels.js';
+	import { programKind } from '#lib/academy/labels.js';
+	import { clockText } from '#lib/academy/times.js';
 	import {
 		changeSignup,
 		listPrograms,
@@ -20,10 +21,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import Arch from '#lib/ui/Arch.svelte';
-	import Choice from '#lib/ui/Choice.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import { Act } from '#lib/ui/office/act.svelte.js';
-	import Field from '#lib/ui/office/Field.svelte';
 	import PageHead from '#lib/ui/office/PageHead.svelte';
 	import PaySheet from '#lib/ui/office/PaySheet.svelte';
 	import Switch from '#lib/ui/office/Switch.svelte';
@@ -33,7 +32,6 @@
 	import WhatsApp from '#lib/ui/WhatsApp.svelte';
 
 	const here = resolve('/(app)/(dilindungi)/urus/program');
-	const KINDS: ProgramKind[] = ['kuliah', 'cuti_sekolah', 'kem', 'lain'];
 	const act = new Act();
 	let programs = $state<ProgramRow[] | null>(null);
 	let signups = $state<SignupRow[] | null>(null);
@@ -319,55 +317,10 @@
 />
 
 <Sheet title={editId ? m.prog_edit() : m.prog_add()} bind:open={editing}>
-	<form class="space-y-5" onsubmit={save}>
-		<Choice
-			legend={m.prog_kind()}
-			options={KINDS.map((id) => ({ id, label: programKind(id) }))}
-			bind:value={form.kind}
-		/>
-		<Field
-			label={m.prog_name()}
-			placeholder={m.prog_name_eg()}
-			required
-			maxlength={120}
-			bind:value={form.title}
-		/>
-		<div class="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
-			<Field label={m.prog_from()} type="date" required bind:value={form.starts_on} />
-			<Field
-				label={m.prog_to()}
-				type="date"
-				required
-				min={form.starts_on}
-				bind:value={form.ends_on}
-			/>
-			<Field label={m.prog_starts()} type="time" required bind:value={form.starts} />
-			<Field label={m.prog_ends()} type="time" required bind:value={form.ends} />
-		</div>
-		<Field label={m.prog_speaker()} maxlength={80} bind:value={form.speaker} />
-		<Field label={m.class_place()} maxlength={120} bind:value={form.place} />
-		<div class="grid grid-cols-2 items-end gap-3">
-			<Field
-				label={m.prog_seats()}
-				type="number"
-				min={1}
-				max={2000}
-				required
-				bind:value={form.capacity}
-			/>
-			<Field
-				label={m.prog_fee()}
-				inputmode="decimal"
-				placeholder={m.common_free()}
-				bind:value={form.fee}
-			/>
-		</div>
-		<Field label={m.prog_about()} rows={4} maxlength={1000} bind:value={form.about} />
-		<Switch label={m.prog_publish()} hint={m.prog_publish_hint()} bind:checked={form.published} />
-		{#if editId}<Switch label={m.prog_cancel()} bind:checked={form.cancelled} />{/if}
-		{#if act.failure}<Notice tone="error">{act.failure}</Notice>{/if}
-		<button type="submit" class="btn btn-primary btn-lg w-full" disabled={act.busy}
-			>{m.urus_save()}</button
-		>
-	</form>
+	{#await import('#lib/ui/office/ProgramForm.svelte') then { default: ProgramForm }}<ProgramForm
+			bind:form
+			editing={editId !== null}
+			{act}
+			onsubmit={save}
+		/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}
 </Sheet>

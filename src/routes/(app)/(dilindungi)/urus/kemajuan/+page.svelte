@@ -11,10 +11,8 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import Notice from '#lib/ui/Notice.svelte';
 	import { Act } from '#lib/ui/office/act.svelte.js';
-	import LessonForm from '#lib/ui/office/LessonForm.svelte';
 	import PageHead from '#lib/ui/office/PageHead.svelte';
 	import Told from '#lib/ui/office/Told.svelte';
-	import Progress from '#lib/ui/Progress.svelte';
 	import Segments from '#lib/ui/Segments.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 
@@ -68,10 +66,16 @@
 	{#if rows}
 		<div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
 			{#key student.id}
-				<LessonForm studentId={student.id} {rows} onsaved={() => loadRows(student.id)} />
+				{#await import('#lib/ui/office/LessonForm.svelte') then { default: LessonForm }}<LessonForm
+						studentId={student.id}
+						{rows}
+						onsaved={() => loadRows(student.id)}
+					/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}
 			{/key}
 			<div class="space-y-5">
-				<Progress {rows} />
+				{#await import('#lib/ui/Progress.svelte') then { default: Progress }}<Progress
+						{rows}
+					/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}
 				<a
 					href="{resolve('/(app)/(dilindungi)/urus/pelajar')}?id={student.id}"
 					class="btn btn-quiet btn-lg w-full">{m.menu_people()}: {student.name}</a

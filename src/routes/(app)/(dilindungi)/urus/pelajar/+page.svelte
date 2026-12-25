@@ -15,7 +15,8 @@
 		FeeRow,
 		StudentRow
 	} from '#lib/supabase/database.types.js';
-	import { ageOf, attendanceLabel, initials } from '#lib/academy/labels.js';
+	import { ageOf } from '#lib/academy/age.js';
+	import { attendanceLabel, initials } from '#lib/academy/labels.js';
 	import {
 		enrol,
 		listClasses,
@@ -31,14 +32,10 @@
 	import { formatRM } from '#lib/office/money.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
-	import Choice from '#lib/ui/Choice.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import { Act } from '#lib/ui/office/act.svelte.js';
-	import Field from '#lib/ui/office/Field.svelte';
 	import PageHead from '#lib/ui/office/PageHead.svelte';
-	import Switch from '#lib/ui/office/Switch.svelte';
 	import Told from '#lib/ui/office/Told.svelte';
-	import QrCode from '#lib/ui/QrCode.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 	import WhatsApp from '#lib/ui/WhatsApp.svelte';
@@ -277,7 +274,10 @@
 		<section class="card space-y-3">
 			<h2 class="text-xl font-bold">{m.card_title()}</h2>
 			<p class="text-ink-soft">{m.card_staff_hint()}</p>
-			<QrCode code={student.card_code} name={student.name} />
+			{#await import('#lib/ui/QrCode.svelte') then { default: QrCode }}<QrCode
+					code={student.card_code}
+					name={student.name}
+				/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}
 			<button
 				type="button"
 				class="btn btn-secondary btn-lg w-full"
@@ -382,57 +382,11 @@
 {/if}
 
 <Sheet title={editId ? m.people_edit() : m.people_add()} bind:open={editing}>
-	<form class="space-y-5" onsubmit={save}>
-		<Field
-			label={m.people_name()}
-			required
-			maxlength={80}
-			autocomplete="off"
-			bind:value={form.name}
-		/>
-		<div class="grid grid-cols-2 items-end gap-3">
-			<Field label={m.people_age_label()} type="number" min={3} max={100} bind:value={form.age} />
-			<Field
-				label={m.people_reached()}
-				placeholder="Iqra’ 3"
-				maxlength={80}
-				bind:value={form.reached}
-			/>
-		</div>
-		<Choice
-			legend={m.learner_gender_label()}
-			options={[
-				{ id: 'L', label: m.learner_gender_male() },
-				{ id: 'P', label: m.learner_gender_female() }
-			]}
-			bind:value={form.gender}
-		/>
-		<Field
-			label={m.people_phone()}
-			type="tel"
-			maxlength={30}
-			placeholder="012-345 6789"
-			bind:value={form.phone}
-		/>
-		<Field label={m.people_guardian()} maxlength={80} bind:value={form.guardian_name} />
-		{#if !editId && classes.length}
-			<Choice
-				legend={m.people_which_class()}
-				options={classes
-					.filter((row) => row.active)
-					.map((row) => ({ id: row.id, label: row.name }))}
-				bind:value={form.class_id}
-			/>
-		{/if}
-		<Field label={m.people_note()} rows={2} maxlength={500} bind:value={form.note} />
-		{#if editId}<Switch
-				label={m.people_still_here()}
-				hint={m.people_still_hint()}
-				bind:checked={form.active}
-			/>{/if}
-		{#if act.failure}<Notice tone="error">{act.failure}</Notice>{/if}
-		<button type="submit" class="btn btn-primary btn-lg w-full" disabled={act.busy}
-			>{m.urus_save()}</button
-		>
-	</form>
+	{#await import('#lib/ui/office/StudentForm.svelte') then { default: StudentForm }}<StudentForm
+			bind:form
+			editing={editId !== null}
+			{act}
+			onsubmit={save}
+			{classes}
+		/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}
 </Sheet>

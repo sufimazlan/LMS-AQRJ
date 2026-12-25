@@ -4,7 +4,7 @@
 	import CalendarHeart from '@lucide/svelte/icons/calendar-heart';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import type { OpenProgram } from '#lib/supabase/database.types.js';
-	import { clockText } from '#lib/academy/labels.js';
+	import { clockText } from '#lib/academy/times.js';
 	import { MineError, openPrograms, submitEnquiry } from '#lib/academy/mine.js';
 	import { formatDay } from '#lib/office/dates.js';
 	import { formatRM } from '#lib/office/money.js';

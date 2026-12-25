@@ -5,6 +5,8 @@ import { defineConfig } from 'vitest/config';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 
+const unusedAuth = fileURLToPath(new URL('src/lib/supabase/unused-auth.ts', import.meta.url));
+
 export default defineConfig({
 	resolve: {
 		// The listener asks for the engine with graphics support, whose file is over
@@ -16,6 +18,16 @@ export default defineConfig({
 		}
 	},
 	plugins: [
+		{
+			// Passkeys, crypto wallets and admin calls, which auth-js loads and we never use (ADR 0002).
+			name: 'leave-out-unused-auth',
+			enforce: 'pre',
+			resolveId(source, importer) {
+				const fromAuth = importer?.replaceAll('\\', '/').includes('/@supabase/auth-js/');
+				if (fromAuth && /\/(webauthn|ethereum|GoTrueAdminApi)(\.js)?$/.test(source))
+					return unusedAuth;
+			}
+		},
 		tailwindcss(),
 		// SvelteKit 3 is configured here, not in svelte.config.js.
 		sveltekit({

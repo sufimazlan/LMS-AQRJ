@@ -1,13 +1,10 @@
 import type {
 	AttendanceStatus,
-	ClassRow,
 	EnquiryStatus,
 	PostStatus,
 	ProgramKind
 } from '#lib/supabase/database.types.js';
-import { formatClock, today, weekday } from '#lib/office/dates.js';
 import { m } from '#lib/paraglide/messages.js';
-import { getLocale } from '#lib/paraglide/runtime.js';
 
 export const ATTENDANCE: AttendanceStatus[] = ['hadir', 'lewat', 'cuti', 'tidak'];
 
@@ -18,33 +15,6 @@ const ATTENDANCE_LABEL: Record<AttendanceStatus, () => string> = {
 	tidak: m.att_absent
 };
 export const attendanceLabel = (status: AttendanceStatus) => ATTENDANCE_LABEL[status]();
-
-/** "Isnin", or "Isn" when `short`. 0 is Sunday. */
-export function dayName(day: number, short = false): string {
-	// 1 January 2023 was a Sunday.
-	return new Intl.DateTimeFormat(getLocale() === 'en' ? 'en-MY' : 'ms-MY', {
-		weekday: short ? 'short' : 'long',
-		timeZone: 'UTC'
-	}).format(new Date(Date.UTC(2023, 0, 1 + day)));
-}
-
-/** Monday first, the way people here write a week. */
-export const WEEK = [1, 2, 3, 4, 5, 6, 0];
-
-export const daysText = (days: number[]) =>
-	days.length === 7
-		? m.class_every_day()
-		: WEEK.filter((day) => days.includes(day))
-				.map((day) => dayName(day, days.length > 2))
-				.join(', ');
-
-export const clockText = (item: Pick<ClassRow, 'starts' | 'ends'>) =>
-	`${formatClock(item.starts, getLocale())} – ${formatClock(item.ends, getLocale())}`;
-
-/** How many days until this class meets again. 0 is today. */
-export function daysUntil(days: number[], from: number = weekday(today())): number {
-	return Math.min(...days.map((day) => (day - from + 7) % 7));
-}
 
 export const ENQUIRY_STEPS: EnquiryStatus[] = ['baharu', 'dihubungi', 'cubaan', 'daftar', 'tutup'];
 
@@ -113,9 +83,6 @@ export const topicLabel = (topic: string): string =>
 			: topic.charAt(0).toUpperCase() + topic.slice(1);
 
 export const PLATFORMS = ['tiktok', 'facebook', 'instagram', 'youtube', 'whatsapp'] as const;
-
-export const ageOf = (birthYear: number | null): number | null =>
-	birthYear === null ? null : Number(today().slice(0, 4)) - birthYear;
 
 export const initials = (name: string): string =>
 	name

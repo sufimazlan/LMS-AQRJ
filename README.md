@@ -41,7 +41,8 @@ Without the Supabase values the app still runs; the sign-in page says it is not 
 
 | Path                                   | What                                                               |
 | -------------------------------------- | ------------------------------------------------------------------ |
-| `src/lib/content/site.ts`              | **Home page words:** ustazah profile, syllabus, plans and prices   |
+| `src/lib/content/site.ts`              | **Home page words:** ustazah profile and syllabus                  |
+| `src/lib/content/plans.ts`             | **Plans and prices**                                               |
 | `messages/ms.json`, `messages/en.json` | App text in Bahasa Melayu and English                              |
 | `src/routes/(public)`                  | Home, privacy, offline. Plain HTML, no JavaScript                  |
 | `src/routes/(app)`                     | Everything behind sign-in. Runs in the browser only                |

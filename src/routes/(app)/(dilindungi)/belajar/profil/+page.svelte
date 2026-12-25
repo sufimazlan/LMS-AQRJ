@@ -11,9 +11,7 @@
 	import { getLocale, locales, setLocale, type Locale } from '#lib/paraglide/runtime.js';
 	import Choice from '#lib/ui/Choice.svelte';
 	import Head from '#lib/ui/Head.svelte';
-	import InstallPrompt from '#lib/ui/InstallPrompt.svelte';
-	import JoinCode from '#lib/ui/JoinCode.svelte';
-	import PushCard from '#lib/ui/PushCard.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 
 	let size = $state<TextSize | null>(textSize.current);
 
@@ -47,7 +45,8 @@
 		</a>
 	</section>
 
-	{#if mine.data === null}<JoinCode />{/if}
+	{#if mine.data === null}{#await import('#lib/ui/JoinCode.svelte') then { default: JoinCode }}<JoinCode
+			/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}{/if}
 
 	<section class="card">
 		<Choice
@@ -63,8 +62,10 @@
 		/>
 	</section>
 
-	<PushCard />
-	<InstallPrompt />
+	{#await import('#lib/ui/PushCard.svelte') then { default: PushCard }}<PushCard
+		/>{:catch}<!-- The page works without it. -->{/await}
+	{#await import('#lib/ui/InstallPrompt.svelte') then { default: InstallPrompt }}<InstallPrompt
+		/>{:catch}<!-- The page works without it. -->{/await}
 
 	<section class="card" aria-labelledby="account-title">
 		<h2 id="account-title" class="text-sm font-semibold text-ink-soft">{m.profile_account()}</h2>

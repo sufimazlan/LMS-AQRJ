@@ -1,5 +1,5 @@
 import { SvelteSet } from 'svelte/reactivity';
-import type { PlanId } from '#lib/content/site.js';
+import type { PlanId } from '#lib/content/plan-order.js';
 import { loadCatalog, loadCompleted, loadPlan } from './api.js';
 import type { Level } from './catalog.js';
 

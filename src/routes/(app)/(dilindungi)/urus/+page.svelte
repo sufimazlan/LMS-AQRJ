@@ -14,7 +14,7 @@
 	import MessageCircleQuestion from '@lucide/svelte/icons/message-circle-question-mark';
 	import Mic from '@lucide/svelte/icons/mic';
 	import type { DocumentRow, OfficeToday, TransactionRow } from '#lib/supabase/database.types.js';
-	import { clockText } from '#lib/academy/labels.js';
+	import { clockText } from '#lib/academy/times.js';
 	import { officeToday } from '#lib/academy/staff.js';
 	import { auth } from '#lib/auth/session.svelte.js';
 	import { getMyName, listDay, listUnchecked, listUnpaid, listUpcoming } from '#lib/office/api.js';
@@ -24,14 +24,12 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import Arch from '#lib/ui/Arch.svelte';
-	import InstallPrompt from '#lib/ui/InstallPrompt.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import DocumentRows from '#lib/ui/office/DocumentRows.svelte';
 	import PageHead from '#lib/ui/office/PageHead.svelte';
 	import { problemText } from '#lib/ui/office/problem.js';
 	import TransactionRows from '#lib/ui/office/TransactionRows.svelte';
 	import UnitSwitch from '#lib/ui/office/UnitSwitch.svelte';
-	import PushCard from '#lib/ui/PushCard.svelte';
 
 	const base = '/(app)/(dilindungi)/urus';
 	let day = $state(today());
@@ -342,7 +340,10 @@
 			{/if}
 		</section>
 
-		<InstallPrompt />
-		<PushCard quiet />
+		{#await import('#lib/ui/InstallPrompt.svelte') then { default: InstallPrompt }}<InstallPrompt
+			/>{:catch}<!-- The page works without it. -->{/await}
+		{#await import('#lib/ui/PushCard.svelte') then { default: PushCard }}<PushCard
+				quiet
+			/>{:catch}<!-- The page works without it. -->{/await}
 	</div>
 </div>

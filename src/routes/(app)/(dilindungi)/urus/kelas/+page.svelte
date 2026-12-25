@@ -6,13 +6,12 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Users from '@lucide/svelte/icons/users';
 	import type { ClassRow, EnrolmentRow } from '#lib/supabase/database.types.js';
-	import { clockText, dayName, daysText, daysUntil, WEEK } from '#lib/academy/labels.js';
+	import { clockText, dayName, daysText, daysUntil, WEEK } from '#lib/academy/times.js';
 	import { listClasses, listEnrolments, saveRow } from '#lib/academy/staff.js';
 	import { formatRM, parseRinggit, toField } from '#lib/office/money.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import Notice from '#lib/ui/Notice.svelte';
 	import { Act } from '#lib/ui/office/act.svelte.js';
-	import ClassRoom from '#lib/ui/office/ClassRoom.svelte';
 	import Field from '#lib/ui/office/Field.svelte';
 	import PageHead from '#lib/ui/office/PageHead.svelte';
 	import Switch from '#lib/ui/office/Switch.svelte';
@@ -129,7 +128,12 @@
 {/snippet}
 
 {#if open}
-	<ClassRoom room={open} back={here} onedit={() => edit(open)} onchange={load} />
+	{#await import('#lib/ui/office/ClassRoom.svelte') then { default: ClassRoom }}<ClassRoom
+			room={open}
+			back={here}
+			onedit={() => edit(open)}
+			onchange={load}
+		/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}
 {:else}
 	<PageHead title={m.menu_classes()} />
 	<div class="space-y-5">

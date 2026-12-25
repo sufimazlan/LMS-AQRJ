@@ -10,7 +10,8 @@
 	import UserPlus from '@lucide/svelte/icons/user-plus';
 	import Video from '@lucide/svelte/icons/video';
 	import type { AttendanceStatus, ClassRow, StudentRow } from '#lib/supabase/database.types.js';
-	import { ATTENDANCE, attendanceLabel, clockText, daysText } from '#lib/academy/labels.js';
+	import { ATTENDANCE, attendanceLabel } from '#lib/academy/labels.js';
+	import { clockText, daysText } from '#lib/academy/times.js';
 	import {
 		enrol,
 		leaveClass,

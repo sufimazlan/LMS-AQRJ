@@ -13,11 +13,9 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import Arch from '#lib/ui/Arch.svelte';
 	import Choice from '#lib/ui/Choice.svelte';
-	import InstallPrompt from '#lib/ui/InstallPrompt.svelte';
 	import { GROUPS } from '#lib/ui/office/modules.js';
 	import PageHead from '#lib/ui/office/PageHead.svelte';
 	import { problemText } from '#lib/ui/office/problem.js';
-	import PushCard from '#lib/ui/PushCard.svelte';
 
 	let name = $state('');
 	let message = $state<string | null>(null);
@@ -104,7 +102,8 @@
 		{/each}
 	</ul>
 
-	<PushCard />
+	{#await import('#lib/ui/PushCard.svelte') then { default: PushCard }}<PushCard
+		/>{:catch}<!-- The page works without it. -->{/await}
 
 	<section class="card">
 		<Choice
@@ -135,7 +134,8 @@
 		<p class="hint" role="status">{message ?? auth.user?.email}</p>
 	</form>
 
-	<InstallPrompt />
+	{#await import('#lib/ui/InstallPrompt.svelte') then { default: InstallPrompt }}<InstallPrompt
+		/>{:catch}<!-- The page works without it. -->{/await}
 
 	<button
 		type="button"

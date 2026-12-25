@@ -2,7 +2,7 @@
 	import Play from '@lucide/svelte/icons/play';
 	import type { TasmikQueueRow } from '#lib/supabase/database.types.js';
 	import { openRecording } from '#lib/academy/audio.js';
-	import { ageOf } from '#lib/academy/labels.js';
+	import { ageOf } from '#lib/academy/age.js';
 	import { reviewTasmik, tasmikQueue } from '#lib/academy/staff.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import Notice from '#lib/ui/Notice.svelte';

@@ -10,19 +10,15 @@
 	import Mic from '@lucide/svelte/icons/mic';
 	import Play from '@lucide/svelte/icons/play';
 	import Star from '@lucide/svelte/icons/star';
-	import { ageOf, clockText, dayName, daysUntil } from '#lib/academy/labels.js';
+	import { ageOf } from '#lib/academy/age.js';
 	import { mine } from '#lib/academy/mine.svelte.js';
 	import { nextLesson } from '#lib/courses/catalog.js';
 	import { courses } from '#lib/courses/store.svelte.js';
 	import { learners } from '#lib/learners/store.svelte.js';
 	import { inbox } from '#lib/notify/inbox.svelte.js';
-	import { formatRM } from '#lib/office/money.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arch from '#lib/ui/Arch.svelte';
-	import InstallPrompt from '#lib/ui/InstallPrompt.svelte';
 	import Logo from '#lib/ui/Logo.svelte';
-	import PushCard from '#lib/ui/PushCard.svelte';
-	import Speak from '#lib/ui/Speak.svelte';
 
 	const base = '/(app)/(dilindungi)/belajar';
 	const name = $derived(learners.active?.display_name ?? '');
@@ -40,28 +36,6 @@
 		nextLevel?.lessons.filter((lesson) => courses.completed.has(lesson.id)).length ?? 0
 	);
 	const hasLessons = $derived(courses.catalog?.some((level) => level.lessons.length > 0) ?? false);
-
-	const lesson = $derived(
-		[...(mine.data?.classes ?? [])].sort(
-			(a, b) => daysUntil(a.days) - daysUntil(b.days) || a.starts.localeCompare(b.starts)
-		)[0]
-	);
-	const inDays = $derived(lesson ? daysUntil(lesson.days) : 0);
-	const classDay = $derived(
-		!lesson
-			? ''
-			: inDays === 0
-				? m.day_today()
-				: inDays === 1
-					? m.day_tomorrow()
-					: dayName((new Date(Date.now() + 8 * 3_600_000).getUTCDay() + inDays) % 7)
-	);
-	const owed = $derived(
-		(mine.data?.fees ?? []).reduce(
-			(sum, fee) => sum + (fee.waived ? 0 : fee.amount_sen - fee.paid_sen),
-			0
-		)
-	);
 
 	const tiles = $derived([
 		{
@@ -114,15 +88,6 @@
 			show: !small
 		}
 	] as const);
-	const say = $derived(
-		[
-			m.home_greeting({ name }),
-			next ? m.home_continue_button({ title: next.title }) : '',
-			lesson ? m.say_class({ name: lesson.name, day: classDay, time: clockText(lesson) }) : ''
-		]
-			.filter(Boolean)
-			.join('. ')
-	);
 </script>
 
 <svelte:head>
@@ -193,28 +158,11 @@
 		{/if}
 	</section>
 
-	{#if lesson}
-		<a
-			href={resolve(`${base}/jadual`)}
-			class="flex items-center gap-4 rounded-3xl bg-leaf-700 p-5 text-white"
-		>
-			<Arch icon={CalendarDays} tone="clear" size="lg" />
-			<span class="min-w-0 flex-1">
-				<span class="block text-lg text-white/85">{m.home_next_class()}</span>
-				<span class="block text-xl leading-snug font-bold">{classDay}, {clockText(lesson)}</span>
-				<span class="block">{lesson.name}</span>
-			</span>
-		</a>
-	{/if}
-
-	{#if owed > 0 && !small}
-		<a href={resolve(`${base}/yuran`)} class="card flex items-center gap-4">
-			<Arch icon={HandCoins} tone="gold" />
-			<span class="min-w-0 flex-1 text-lg font-semibold"
-				>{m.home_owed()}<span class="block text-2xl font-bold tabular-nums">{formatRM(owed)}</span
-				></span
-			>
-		</a>
+	{#if mine.data}
+		{#await import('#lib/ui/HomeCards.svelte') then { default: HomeCards }}<HomeCards
+				data={mine.data}
+				{small}
+			/>{:catch}<!-- The page works without it. -->{/await}
 	{/if}
 
 	<nav aria-label={m.home_all_parts()}>
@@ -245,14 +193,9 @@
 		</ul>
 	</nav>
 
-	<div class="flex justify-center"><Speak text={say} /></div>
-	{#if !small}
-		{#if mine.data === null}
-			<a href={resolve(`${base}/profil`)} class="card block text-lg font-semibold text-brand-800"
-				>{m.home_have_code()}</a
-			>
-		{/if}
-		<InstallPrompt />
-		<PushCard quiet />
-	{/if}
+	{#await import('#lib/ui/HomeMore.svelte') then { default: HomeMore }}<HomeMore
+			{name}
+			{small}
+			next={next?.title}
+		/>{:catch}<!-- The page works without it. -->{/await}
 </div>

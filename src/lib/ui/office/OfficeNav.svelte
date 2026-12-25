@@ -8,7 +8,15 @@
 	import Wallet from '@lucide/svelte/icons/wallet';
 	import { m } from '#lib/paraglide/messages.js';
 	import Logo from '#lib/ui/Logo.svelte';
-	import { GROUPS } from './modules.js';
+
+	/** Only a computer has room for the long menu, so a phone does not download it. */
+	const computer = matchMedia('(min-width: 64rem)');
+	let wide = $state(computer.matches);
+	$effect(() => {
+		const change = () => (wide = computer.matches);
+		computer.addEventListener('change', change);
+		return () => computer.removeEventListener('change', change);
+	});
 
 	const home = { href: resolve('/(app)/(dilindungi)/urus'), label: m.nav_home, icon: House };
 	const menu = {
@@ -91,28 +99,11 @@
 			><span class="block text-xl font-bold">AQRJ</span>Raudhatul Jannah</span
 		>
 	</div>
-	{#snippet link(item: (typeof tabs)[number])}
-		{@const active = isActive(item.href)}
-		<li>
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
-			<a
-				href={item.href}
-				aria-current={active ? 'page' : undefined}
-				class={[
-					'flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium',
-					active ? 'bg-white text-brand-800' : 'text-brand-100 hover:bg-white/10'
-				]}
-			>
-				<item.icon aria-hidden="true" size={22} />{item.label()}
-			</a>
-		</li>
-	{/snippet}
-	<ul>{@render link(home)}</ul>
-	{#each GROUPS as group (group.title)}
-		<p class="mt-5 mb-1 px-3 text-sm text-brand-200">{group.title()}</p>
-		<ul>
-			{#each group.items as item (item.href)}{@render link(item)}{/each}
-		</ul>
-	{/each}
-	<ul class="mt-5">{@render link({ ...menu, label: m.menu_settings })}</ul>
+	{#if wide}
+		{#await import('./SideMenu.svelte') then { default: SideMenu }}<SideMenu
+				{home}
+				{menu}
+				{isActive}
+			/>{:catch}<!-- The home page links to the same places. -->{/await}
+	{/if}
 </nav>

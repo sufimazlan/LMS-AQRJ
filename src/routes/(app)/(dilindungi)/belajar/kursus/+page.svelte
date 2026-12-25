@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Lock from '@lucide/svelte/icons/lock';
-	import { PLANS, planIncludes, type PlanId } from '#lib/content/site.js';
+	import { PLANS, planIncludes, type PlanId } from '#lib/content/plans.js';
 	import { countDone } from '#lib/courses/catalog.js';
 	import { courses } from '#lib/courses/store.svelte.js';
 	import { learners } from '#lib/learners/store.svelte.js';

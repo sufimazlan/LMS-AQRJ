@@ -4,7 +4,7 @@
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Circle from '@lucide/svelte/icons/circle';
 	import Lock from '@lucide/svelte/icons/lock';
-	import { PLANS, planIncludes } from '#lib/content/site.js';
+	import { PLANS, planIncludes } from '#lib/content/plans.js';
 	import { courses } from '#lib/courses/store.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import Head from '#lib/ui/Head.svelte';

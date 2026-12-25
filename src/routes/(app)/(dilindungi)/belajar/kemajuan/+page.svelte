@@ -7,11 +7,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Heard } from '#lib/recite/listener.js';
 	import Head from '#lib/ui/Head.svelte';
-	import JoinCode from '#lib/ui/JoinCode.svelte';
-	import Listen from '#lib/ui/Listen.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
-	import Progress from '#lib/ui/Progress.svelte';
-	import QrCode from '#lib/ui/QrCode.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 
@@ -77,9 +73,13 @@
 		{#if !failure}<Spinner />{/if}
 	{:else if data === null}
 		<Notice>{m.mine_not_linked()}</Notice>
-		<JoinCode />
+		{#await import('#lib/ui/JoinCode.svelte') then { default: JoinCode }}<JoinCode />{:catch}<Notice
+				tone="error">{m.urus_err_offline()}</Notice
+			>{/await}
 	{:else}
-		<Progress rows={data.rows} />
+		{#await import('#lib/ui/Progress.svelte') then { default: Progress }}<Progress
+				rows={data.rows}
+			/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}
 
 		<section class="card space-y-4">
 			<h2 class="text-xl font-bold">{m.mine_practise()}</h2>
@@ -107,7 +107,10 @@
 		<section class="card text-center">
 			<h2 class="text-xl font-bold">{m.card_title()}</h2>
 			<p class="mt-1 mb-4 text-lg text-ink-soft">{m.card_hint()}</p>
-			<QrCode code={data.card_code} name={data.name} />
+			{#await import('#lib/ui/QrCode.svelte') then { default: QrCode }}<QrCode
+					code={data.card_code}
+					name={data.name}
+				/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}
 			<p class="mt-3 text-xl font-bold">{data.name}</p>
 		</section>
 	{/if}
@@ -118,5 +121,8 @@
 		<input type="checkbox" class="size-7 shrink-0 accent-brand-700" bind:checked={fromMemory} />
 		{m.mine_practise_mem()}
 	</label>
-	<Listen use={keep} useLabel={m.mine_practise_save()} />
+	{#await import('#lib/ui/Listen.svelte') then { default: Listen }}<Listen
+			use={keep}
+			useLabel={m.mine_practise_save()}
+		/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}
 </Sheet>

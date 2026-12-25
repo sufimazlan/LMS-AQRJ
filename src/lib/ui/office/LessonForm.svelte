@@ -8,7 +8,7 @@
 	import { saveProgress, voidProgress } from '#lib/academy/staff.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Heard } from '#lib/recite/listener.js';
-	import Listen from '#lib/ui/Listen.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 	import Segments from '#lib/ui/Segments.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import { Act } from './act.svelte.js';
@@ -222,10 +222,10 @@
 </section>
 
 <Sheet title={m.hear_title()} bind:open={hearing}>
-	<Listen
-		use={(result) => {
-			heard = result;
-			hearing = false;
-		}}
-	/>
+	{#await import('#lib/ui/Listen.svelte') then { default: Listen }}<Listen
+			use={(result) => {
+				heard = result;
+				hearing = false;
+			}}
+		/>{:catch}<Notice tone="error">{m.urus_err_offline()}</Notice>{/await}
 </Sheet>

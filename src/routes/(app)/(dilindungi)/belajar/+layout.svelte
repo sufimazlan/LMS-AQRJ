@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { ageOf } from '#lib/academy/labels.js';
+	import { ageOf } from '#lib/academy/age.js';
 	import { mine } from '#lib/academy/mine.svelte.js';
 	import { courses } from '#lib/courses/store.svelte.js';
 	import { learners } from '#lib/learners/store.svelte.js';

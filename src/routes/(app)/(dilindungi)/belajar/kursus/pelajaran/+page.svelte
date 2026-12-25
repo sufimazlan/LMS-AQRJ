@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
-	import { planIncludes } from '#lib/content/site.js';
+	import { planIncludes } from '#lib/content/plan-order.js';
 	import { completeLesson, loadLessonDetail, type LessonDetail } from '#lib/courses/api.js';
 	import { findLesson } from '#lib/courses/catalog.js';
 	import { courses } from '#lib/courses/store.svelte.js';
